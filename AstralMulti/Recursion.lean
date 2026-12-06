@@ -65,6 +65,20 @@ decreasing_by
   · exact card_lt_of_mem_astralSplits A.2
   · exact card_sdiff_lt_of_mem_astralSplits A.2
 
+theorem multiValue_of_card_image_eq_one (w : QuartetTree R → ℝ) (m : R → S)
+    (𝒞 : Finset (Finset R)) {C : Finset R} (h : #(C.image m) = 1) : multiValue w m 𝒞 C = 0 := by
+  rw [multiValue, if_pos h]
+
+theorem multiValue_of_card_image_ne_one (w : QuartetTree R → ℝ) (m : R → S)
+    (𝒞 : Finset (Finset R)) {C : Finset R} (h : #(C.image m) ≠ 1) :
+    multiValue w m 𝒞 C = (astralSplits 𝒞 C).sup fun A =>
+      multiValue w m 𝒞 A + multiValue w m 𝒞 (C \ A) +
+        ((tripartitionWeight w A (C \ A) Cᶜ : ℝ) : WithBot ℝ) := by
+  rw [multiValue, if_neg h]
+  exact sup_attach (astralSplits 𝒞 C) fun A =>
+    multiValue w m 𝒞 A + multiValue w m 𝒞 (C \ A) +
+      ((tripartitionWeight w A (C \ A) Cᶜ : ℝ) : WithBot ℝ)
+
 /-- The allowed splits of `C` attaining the maximum in the recursion. -/
 def multiOptimalSplits (w : QuartetTree R → ℝ) (m : R → S) (𝒞 : Finset (Finset R))
     (C : Finset R) : Finset (Finset R) :=
