@@ -1,0 +1,24 @@
+{
+  "challenge_module": "AstralMulti.Challenge",
+  "solution_module": "AstralMulti.Solution",
+  "theorem_names": [
+    "AstralMultiChallenge.isImportant_iff",
+    "AstralMultiChallenge.isTrivial_iff",
+    "AstralMultiChallenge.dp_optimal",
+    "AstralMultiChallenge.dp_value",
+    "AstralMultiChallenge.consistency",
+    "AstralMultiChallenge.card_filter_mem_quadQuartets",
+    "AstralMultiChallenge.average_quadQuartets",
+    "AstralMultiChallenge.card_aroundQuartets",
+    "AstralMultiChallenge.mlLength_isMax",
+    "AstralMultiChallenge.isMax_quartetScore_iff",
+    "AstralMultiChallenge.fnRate_eq_nrfDistance",
+    "AstralMultiChallenge.defaultRounds_examples",
+    "AstralMultiChallenge.exists_isMultiSample",
+    "AstralMultiChallenge.rootedDist_two_individuals",
+    "AstralMultiChallenge.returns_of_forall_eq_extend"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}
