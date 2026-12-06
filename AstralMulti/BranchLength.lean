@@ -51,6 +51,92 @@ def quadQuartets (D X Y : Finset R) (i : R) : Finset (Finset R) :=
   (univ.powersetCard 4).filter fun Q =>
     i ∈ Q ∧ #(Q ∩ D.erase i) = 1 ∧ #(Q ∩ X) = 1 ∧ #(Q ∩ Y) = 1
 
+omit [Fintype R] in
+/-- A union of subsets of four pairwise disjoint sets meets each of them in its own part, and its
+size is the sum of the sizes of the parts. -/
+private theorem bl_union_inter {P₁ P₂ P₃ P₄ A B C E : Finset R} (h₁ : P₁ ⊆ A) (h₂ : P₂ ⊆ B)
+    (h₃ : P₃ ⊆ C) (h₄ : P₄ ⊆ E) (hAB : Disjoint A B) (hAC : Disjoint A C) (hAE : Disjoint A E)
+    (hBC : Disjoint B C) (hBE : Disjoint B E) (hCE : Disjoint C E) :
+    (P₁ ∪ P₂ ∪ P₃ ∪ P₄) ∩ A = P₁ ∧ (P₁ ∪ P₂ ∪ P₃ ∪ P₄) ∩ B = P₂ ∧
+      (P₁ ∪ P₂ ∪ P₃ ∪ P₄) ∩ C = P₃ ∧ (P₁ ∪ P₂ ∪ P₃ ∪ P₄) ∩ E = P₄ ∧
+      #(P₁ ∪ P₂ ∪ P₃ ∪ P₄) = #P₁ + #P₂ + #P₃ + #P₄ := by
+  have hcard : #(P₁ ∪ P₂ ∪ P₃ ∪ P₄) = #P₁ + #P₂ + #P₃ + #P₄ := by
+    rw [card_union_of_disjoint, card_union_of_disjoint, card_union_of_disjoint]
+    · exact hAB.mono h₁ h₂
+    · exact disjoint_union_left.2 ⟨hAC.mono h₁ h₃, hBC.mono h₂ h₃⟩
+    · exact disjoint_union_left.2 ⟨disjoint_union_left.2 ⟨hAE.mono h₁ h₄, hBE.mono h₂ h₄⟩,
+        hCE.mono h₃ h₄⟩
+  refine ⟨?_, ?_, ?_, ?_, hcard⟩
+  · ext x
+    have : x ∈ _ → x ∉ _ := fun h => disjoint_left.1 hAB h
+    have : x ∈ _ → x ∉ _ := fun h => disjoint_left.1 hAC h
+    have : x ∈ _ → x ∉ _ := fun h => disjoint_left.1 hAE h
+    have := @h₁ x; have := @h₂ x; have := @h₃ x; have := @h₄ x
+    simp only [mem_inter, mem_union]
+    tauto
+  · ext x
+    have : x ∈ _ → x ∉ _ := fun h => disjoint_left.1 hAB h
+    have : x ∈ _ → x ∉ _ := fun h => disjoint_left.1 hBC h
+    have : x ∈ _ → x ∉ _ := fun h => disjoint_left.1 hBE h
+    have := @h₁ x; have := @h₂ x; have := @h₃ x; have := @h₄ x
+    simp only [mem_inter, mem_union]
+    tauto
+  · ext x
+    have : x ∈ _ → x ∉ _ := fun h => disjoint_left.1 hAC h
+    have : x ∈ _ → x ∉ _ := fun h => disjoint_left.1 hBC h
+    have : x ∈ _ → x ∉ _ := fun h => disjoint_left.1 hCE h
+    have := @h₁ x; have := @h₂ x; have := @h₃ x; have := @h₄ x
+    simp only [mem_inter, mem_union]
+    tauto
+  · ext x
+    have : x ∈ _ → x ∉ _ := fun h => disjoint_left.1 hAE h
+    have : x ∈ _ → x ∉ _ := fun h => disjoint_left.1 hBE h
+    have : x ∈ _ → x ∉ _ := fun h => disjoint_left.1 hCE h
+    have := @h₁ x; have := @h₂ x; have := @h₃ x; have := @h₄ x
+    simp only [mem_inter, mem_union]
+    tauto
+
+/-- The sets with `a`, `b`, `c`, `e` elements in four pairwise disjoint sets `A`, `B`, `C`, `E`, and
+no other element: `(|A| choose a)(|B| choose b)(|C| choose c)(|E| choose e)` of them. -/
+private theorem bl_card_filter_inter {A B C E : Finset R} (hAB : Disjoint A B)
+    (hAC : Disjoint A C) (hAE : Disjoint A E) (hBC : Disjoint B C) (hBE : Disjoint B E)
+    (hCE : Disjoint C E) (a b c e : ℕ) :
+    #((univ.powersetCard (a + b + c + e)).filter fun Q =>
+        #(Q ∩ A) = a ∧ #(Q ∩ B) = b ∧ #(Q ∩ C) = c ∧ #(Q ∩ E) = e) =
+      (#A).choose a * (#B).choose b * (#C).choose c * (#E).choose e := by
+  rw [← card_powersetCard a A, ← card_powersetCard b B, ← card_powersetCard c C,
+    ← card_powersetCard e E, ← card_product, ← card_product, ← card_product]
+  symm
+  refine card_nbij' (fun x => x.1.1.1 ∪ x.1.1.2 ∪ x.1.2 ∪ x.2)
+    (fun Q => (((Q ∩ A, Q ∩ B), Q ∩ C), Q ∩ E)) ?_ ?_ ?_ ?_
+  · rintro ⟨⟨⟨P₁, P₂⟩, P₃⟩, P₄⟩ hx
+    simp only [coe_product, Set.mem_prod, mem_coe, mem_powersetCard] at hx
+    obtain ⟨⟨⟨⟨h₁, c₁⟩, h₂, c₂⟩, h₃, c₃⟩, h₄, c₄⟩ := hx
+    obtain ⟨e₁, e₂, e₃, e₄, hc⟩ := bl_union_inter h₁ h₂ h₃ h₄ hAB hAC hAE hBC hBE hCE
+    simp only [mem_coe, mem_filter, mem_powersetCard]
+    exact ⟨⟨subset_univ _, by rw [hc, c₁, c₂, c₃, c₄]⟩, by rw [e₁, c₁], by rw [e₂, c₂],
+      by rw [e₃, c₃], by rw [e₄, c₄]⟩
+  · intro Q hQ
+    simp only [mem_coe, mem_filter, mem_powersetCard] at hQ
+    simp only [coe_product, Set.mem_prod, mem_coe, mem_powersetCard]
+    exact ⟨⟨⟨⟨inter_subset_right, hQ.2.1⟩, inter_subset_right, hQ.2.2.1⟩, inter_subset_right,
+      hQ.2.2.2.1⟩, inter_subset_right, hQ.2.2.2.2⟩
+  · rintro ⟨⟨⟨P₁, P₂⟩, P₃⟩, P₄⟩ hx
+    simp only [coe_product, Set.mem_prod, mem_coe, mem_powersetCard] at hx
+    obtain ⟨⟨⟨⟨h₁, -⟩, h₂, -⟩, h₃, -⟩, h₄, -⟩ := hx
+    obtain ⟨e₁, e₂, e₃, e₄, -⟩ := bl_union_inter h₁ h₂ h₃ h₄ hAB hAC hAE hBC hBE hCE
+    simp only [e₁, e₂, e₃, e₄]
+  · intro Q hQ
+    simp only [mem_coe, mem_filter, mem_powersetCard] at hQ
+    obtain ⟨⟨-, hQc⟩, c₁, c₂, c₃, c₄⟩ := hQ
+    obtain ⟨-, -, -, -, hc⟩ := bl_union_inter (P₁ := Q ∩ A) (P₂ := Q ∩ B) (P₃ := Q ∩ C)
+      (P₄ := Q ∩ E) inter_subset_right inter_subset_right inter_subset_right inter_subset_right
+      hAB hAC hAE hBC hBE hCE
+    refine eq_of_subset_of_card_le ?_ ?_
+    · simp only [union_subset_iff]
+      exact ⟨⟨⟨inter_subset_left, inter_subset_left⟩, inter_subset_left⟩, inter_subset_left⟩
+    · rw [hQc, hc, c₁, c₂, c₃, c₄]
+
 variable (m : R → S)
 
 /-- **Terminal branches are internal branches of the extended tree** (`sec2.5:terminal-internal`,
@@ -59,13 +145,20 @@ the semi-terminal side `m⁻¹(s)` is the side of an internal edge of the extend
 theorem lift_singleton_mem_internalSides {T : Finset (Finset S)} (hT : IsUnrootedTree T)
     (hS : 2 ≤ Fintype.card S) {s : S} (h2 : 2 ≤ #(lift m {s})) (h2' : 2 ≤ #(lift m {s})ᶜ) :
     lift m {s} ∈ internalSides (extend m T) := by
-  sorry
+  have hsT : ({s} : Finset S) ∈ T := (hT.isSplitFamily hS).singleton_mem s
+  refine mem_filter.2 ⟨(mem_extend m).2 ⟨⟨card_pos.1 (by omega), fun h => ?_⟩,
+    Or.inl ⟨{s}, hsT, rfl⟩⟩, h2, h2'⟩
+  rw [h, compl_univ, card_empty] at h2'
+  omega
 
 /-- **The number of quartets around a semi-terminal branch** (`sec2.5:count`, Section 2.5: "There are
 `(d choose 2)(|X| choose 1)(|Y| choose 1)` quartets"). -/
 theorem card_aroundQuartets {D X Y : Finset R} (hDX : Disjoint D X) (hDY : Disjoint D Y)
     (hXY : Disjoint X Y) : #(aroundQuartets D X Y) = (#D).choose 2 * (#X).choose 1 * (#Y).choose 1 := by
-  sorry
+  have h := bl_card_filter_inter hDX hDY (disjoint_empty_right D) hXY (disjoint_empty_right X)
+    (disjoint_empty_right Y) 2 1 1 0
+  simp only [inter_empty, card_empty, and_true, Nat.choose_zero_right, mul_one] at h
+  exact h
 
 /-- **The quartet tree of a quartet around a semi-terminal branch has that branch as its internal
 path** (`sec2.5:count`, Section 2.5: "the length of the quartet tree correspond exactly to the length
@@ -80,24 +173,113 @@ theorem around_semiTerminal {T : Finset (Finset S)} (hT : IsUnrootedTree T) {s :
     lift m {s} ∈ extend m T ∧
       ∀ C ∈ extend m T, (C ∩ Q = Q ∩ lift m {s} ∨ C ∩ Q = Q \ lift m {s}) →
         C = lift m {s} ∨ C = (lift m {s})ᶜ := by
-  sorry
+  rw [aroundQuartets, mem_filter, mem_powersetCard] at hQ
+  obtain ⟨⟨-, hQ4⟩, hQs, hQA, hQB⟩ := hQ
+  have hsT : ({s} : Finset S) ∈ T := hP.mem _ (mem_insert_self _ _)
+  have hsd : #(Q \ lift m {s}) = 2 := by
+    have := card_sdiff_add_card_inter Q (lift m {s})
+    omega
+  refine ⟨(mem_extend m).2 ⟨⟨(card_pos.1 (by omega : 0 < #(Q ∩ lift m {s}))).mono
+    inter_subset_right, fun h => ?_⟩, Or.inl ⟨{s}, hsT, rfl⟩⟩, fun C hC hCQ => ?_⟩
+  · rw [h, inter_univ] at hQs
+    omega
+  -- the side `C` meets `Q` in two individuals
+  have hc : #(C ∩ Q) = 2 := by
+    rcases hCQ with h | h <;> rw [h] <;> assumption
+  have hcQ : #(Q \ C) + #(C ∩ Q) = 4 := by
+    rw [inter_comm, card_sdiff_add_card_inter, hQ4]
+  -- the lift of a set of species inside `A'` meets `Q` only in individuals of `A'`, and the lift
+  -- of a set whose complement is inside `A'` misses only individuals of `A'`
+  have hin : ∀ {E A' : Finset S}, E ⊆ A' → #(lift m E ∩ Q) ≤ #(Q ∩ lift m A') := fun hE =>
+    card_le_card fun x hx => mem_inter.2 ⟨(mem_inter.1 hx).2, lift_mono m hE (mem_inter.1 hx).1⟩
+  have hout : ∀ {E A' : Finset S}, Eᶜ ⊆ A' → #(Q \ lift m E) ≤ #(Q ∩ lift m A') := by
+    intro E A' hE
+    refine card_le_card fun x hx => mem_inter.2 ⟨(mem_sdiff.1 hx).1, ?_⟩
+    exact (mem_lift m).2 (hE (mem_compl.2 fun h => (mem_sdiff.1 hx).2 ((mem_lift m).2 h)))
+  -- `C` is the lift of a side `E` of `T`, which lies in a block of the vertex partition or has its
+  -- complement in one, or a side of a pendant edge, which meets `Q` in one or in three individuals
+  obtain ⟨-, ⟨E, hE, rfl⟩ | ⟨r, rfl | rfl⟩⟩ := (mem_extend m).1 hC
+  · have hblock : ∀ {A' : Finset S}, A' ∈ ({{s}, A, B} : Finset (Finset S)) →
+        A' = {s} ∨ #(Q ∩ lift m A') ≤ 1 := by
+      intro A' hA'
+      simp only [mem_insert, mem_singleton] at hA'
+      rcases hA' with h | h | h
+      · exact Or.inl h
+      · exact Or.inr (by rw [h, hQA])
+      · exact Or.inr (by rw [h, hQB])
+    rcases hP.edge_in_block E hE with ⟨A', hA', hEA'⟩ | ⟨A', hA', hEA'⟩
+    · rcases hblock hA' with rfl | h1
+      · rcases subset_singleton_iff.1 hEA' with rfl | rfl
+        · rw [lift_empty, empty_inter, card_empty] at hc
+          omega
+        · exact Or.inl rfl
+      · have := hin hEA'
+        omega
+    · rcases hblock hA' with rfl | h1
+      · rcases subset_singleton_iff.1 hEA' with h | h
+        · rw [compl_eq_empty_iff] at h
+          rw [h, lift_univ, univ_inter, hQ4] at hc
+          omega
+        · right
+          rw [← lift_compl, ← h, compl_compl]
+      · have := hout hEA'
+        omega
+  · have := card_le_card (inter_subset_left : {r} ∩ Q ⊆ {r})
+    rw [card_singleton] at this
+    omega
+  · have h3 : #Q - 1 ≤ #({r}ᶜ ∩ Q) := (pred_card_le_card_erase).trans (card_le_card
+      fun x hx => mem_inter.2 ⟨mem_compl.2 fun h => (mem_erase.1 hx).1 (mem_singleton.1 h),
+        (mem_erase.1 hx).2⟩)
+    omega
 
 /-- The quartets of the quadripartition of `i ∈ D` are quartets around the branch of `D`. -/
 theorem quadQuartets_subset {D X Y : Finset R} {i : R} (hi : i ∈ D) :
     quadQuartets D X Y i ⊆ aroundQuartets D X Y := by
-  sorry
+  intro Q hQ
+  rw [quadQuartets, mem_filter] at hQ
+  obtain ⟨hQ4, hiQ, hD, hX, hY⟩ := hQ
+  refine mem_filter.2 ⟨hQ4, ?_, hX, hY⟩
+  rw [inter_erase, card_erase_of_mem (mem_inter.2 ⟨hiQ, hi⟩)] at hD
+  have : 0 < #(Q ∩ D) := card_pos.2 ⟨i, mem_inter.2 ⟨hiQ, hi⟩⟩
+  omega
 
 /-- The quadripartition of `i ∈ D` has `(d - 1)|X||Y|` quartets. -/
 theorem card_quadQuartets {D X Y : Finset R} (hDX : Disjoint D X) (hDY : Disjoint D Y)
     (hXY : Disjoint X Y) {i : R} (hi : i ∈ D) :
     #(quadQuartets D X Y i) = (#D - 1) * #X * #Y := by
-  sorry
+  have hiX : Disjoint {i} X := disjoint_singleton_left.2 (disjoint_left.1 hDX hi)
+  have hiY : Disjoint {i} Y := disjoint_singleton_left.2 (disjoint_left.1 hDY hi)
+  have h := bl_card_filter_inter (disjoint_singleton_left.2 (notMem_erase i D)) hiX hiY
+    (hDX.mono_left (erase_subset i D)) (hDY.mono_left (erase_subset i D)) hXY 1 1 1 1
+  rw [card_singleton, card_erase_of_mem hi, Nat.choose_one_right, Nat.choose_one_right,
+    Nat.choose_one_right, Nat.choose_one_right, one_mul] at h
+  rw [← h, quadQuartets]
+  congr 1
+  refine filter_congr fun Q _ => and_congr_left fun _ => ⟨fun hi => ?_, fun h1 => ?_⟩
+  · rw [inter_singleton_of_mem hi, card_singleton]
+  · obtain ⟨j, hj⟩ := card_eq_one.1 h1
+    have : j ∈ Q ∩ {i} := hj ▸ mem_singleton_self j
+    rw [mem_inter, mem_singleton] at this
+    exact this.2 ▸ this.1
 
 /-- **Each quartet around the branch lies in exactly two quadripartitions** (`sec2.5:d-times`, Section
 2.5, where the paper says `d`): those of its two individuals of `D`. -/
 theorem card_filter_mem_quadQuartets {D X Y : Finset R} {Q : Finset R}
     (hQ : Q ∈ aroundQuartets D X Y) : #(D.filter fun i => Q ∈ quadQuartets D X Y i) = 2 := by
-  sorry
+  have hQ' := hQ
+  rw [aroundQuartets, mem_filter] at hQ'
+  obtain ⟨hQ4, hD, hX, hY⟩ := hQ'
+  -- the quadripartitions holding `Q` are those of its two individuals of `D`
+  have h : (D.filter fun i => Q ∈ quadQuartets D X Y i) = Q ∩ D := by
+    ext i
+    rw [mem_filter, mem_inter, quadQuartets, mem_filter]
+    constructor
+    · rintro ⟨hi, -, hiQ, -⟩
+      exact ⟨hiQ, hi⟩
+    · rintro ⟨hiQ, hi⟩
+      refine ⟨hi, hQ4, hiQ, ?_, hX, hY⟩
+      rw [inter_erase, card_erase_of_mem (mem_inter.2 ⟨hiQ, hi⟩), hD]
+  rw [h, hD]
 
 /-- **"Counted each quartet exactly `d` times" fails for `d ≥ 3`** (`sec2.5:d-times`, Section 2.5).
 With at least three individuals in `D` and nonempty `X`, `Y`, some quartet around the branch lies
@@ -105,7 +287,14 @@ in fewer than `d` of the quadripartitions. -/
 theorem not_forall_card_eq_d {D X Y : Finset R} (hDX : Disjoint D X) (hDY : Disjoint D Y)
     (hXY : Disjoint X Y) (hD : 3 ≤ #D) (hX : X.Nonempty) (hY : Y.Nonempty) :
     ¬ ∀ Q ∈ aroundQuartets D X Y, #(D.filter fun i => Q ∈ quadQuartets D X Y i) = #D := by
-  sorry
+  intro h
+  have hpos : 0 < #(aroundQuartets D X Y) := by
+    rw [card_aroundQuartets hDX hDY hXY, Nat.choose_one_right, Nat.choose_one_right]
+    exact Nat.mul_pos (Nat.mul_pos (Nat.choose_pos (by omega)) (card_pos.2 hX)) (card_pos.2 hY)
+  obtain ⟨Q, hQ⟩ := card_pos.1 hpos
+  have := h Q hQ
+  rw [card_filter_mem_quadQuartets hQ] at this
+  omega
 
 /-- **The sum over the quadripartitions counts each quartet twice** (`sec2.5:d-times`, Section 2.5):
 for any property of quartets (agreeing with the species tree in a gene tree), the numbers of
@@ -113,7 +302,25 @@ quartets with the property in the `d` quadripartitions add up to twice their num
 branch. -/
 theorem sum_card_filter_quadQuartets {D X Y : Finset R} (p : Finset R → Prop) [DecidablePred p] :
     ∑ i ∈ D, #((quadQuartets D X Y i).filter p) = 2 * #((aroundQuartets D X Y).filter p) := by
-  sorry
+  -- count the pairs of an individual `i` of `D` and a quartet of its quadripartition
+  have h1 : ∀ i ∈ D, #((quadQuartets D X Y i).filter p) =
+      ∑ Q ∈ (aroundQuartets D X Y).filter p, if Q ∈ quadQuartets D X Y i then 1 else 0 := by
+    intro i hi
+    rw [← card_filter]
+    congr 1
+    ext Q
+    simp only [mem_filter]
+    constructor
+    · rintro ⟨hQ, hp⟩
+      exact ⟨⟨quadQuartets_subset hi hQ, hp⟩, hQ⟩
+    · rintro ⟨⟨-, hp⟩, hQ⟩
+      exact ⟨hQ, hp⟩
+  have h2 : ∀ Q ∈ (aroundQuartets D X Y).filter p,
+      (∑ i ∈ D, if Q ∈ quadQuartets D X Y i then 1 else 0) = 2 := by
+    intro Q hQ
+    rw [← card_filter]
+    exact card_filter_mem_quadQuartets (mem_filter.1 hQ).1
+  rw [sum_congr rfl h1, sum_comm, sum_congr rfl h2, sum_const, smul_eq_mul, mul_comm]
 
 /-- **Dividing by `d` the sum of the proportions** (`sec2.5:d-times`, Section 2.5: "we divide the sum
 by `d`"). The average over the `d` quadripartitions of the proportion of their quartets with a
@@ -123,7 +330,22 @@ theorem average_quadQuartets {D X Y : Finset R} (hDX : Disjoint D X) (hDY : Disj
     (p : Finset R → Prop) [DecidablePred p] :
     (∑ i ∈ D, (#((quadQuartets D X Y i).filter p) : ℝ) / #(quadQuartets D X Y i)) / #D =
       (#((aroundQuartets D X Y).filter p) : ℝ) / #(aroundQuartets D X Y) := by
-  sorry
+  have hq : ∀ i ∈ D, (#((quadQuartets D X Y i).filter p) : ℝ) / #(quadQuartets D X Y i) =
+      (#((quadQuartets D X Y i).filter p) : ℝ) / (((#D - 1 : ℕ) : ℝ) * #X * #Y) := by
+    intro i hi
+    rw [card_quadQuartets hDX hDY hXY hi]
+    push_cast
+    ring
+  rw [sum_congr rfl hq, ← sum_div, ← Nat.cast_sum, sum_card_filter_quadQuartets,
+    card_aroundQuartets hDX hDY hXY, Nat.choose_one_right, Nat.choose_one_right]
+  push_cast
+  rw [Nat.cast_choose_two, Nat.cast_sub (by omega), Nat.cast_one]
+  have hd : (2 : ℝ) ≤ #D := by exact_mod_cast hD
+  have hx : (0 : ℝ) < #X := by exact_mod_cast card_pos.2 hX
+  have hy : (0 : ℝ) < #Y := by exact_mod_cast card_pos.2 hY
+  have hd1 : (#D : ℝ) - 1 ≠ 0 := by linarith
+  have hd0 : (#D : ℝ) ≠ 0 := by linarith
+  field_simp
 
 /-- **The maximum-likelihood branch length** (`sec2.5:ml`, Section 2.5, citing Sayyari and Mirarab
 2016): when the average `z = ∑ qᵢ / k` of the fractions of agreeing quartets is at least `1/3` (and
@@ -134,13 +356,21 @@ theorem mlLength_eq {k : ℕ} (q : Fin k → ℝ) (h13 : 1 / 3 ≤ (∑ i, q i) 
       ∀ d, 0 ≤ d → External.SayyariMirarab2016.logLik ((∑ i, q i) / k) d ≤
         External.SayyariMirarab2016.logLik ((∑ i, q i) / k)
           (-log (3 / 2 * (1 - (∑ i, q i) / k))) := by
-  sorry
+  have hml : External.SayyariMirarab2016.mlLength ((∑ i, q i) / k) =
+      -log (3 / 2 * (1 - (∑ i, q i) / k)) := by
+    unfold External.SayyariMirarab2016.mlLength
+    rw [ite_eq_left h13]
+  refine ⟨hml, fun d hd => ?_⟩
+  rw [← hml]
+  exact ((External.SayyariMirarab2016.mlLength_spec (by linarith) h1).2 d hd).1
 
 /-- **The formula needs `z ≥ 1/3`** (`sec2.5:ml`, Section 2.5): below `1/3` the formula
 `-ln (3/2)(1 - z)` is a negative length, and the maximum-likelihood length is `0` (Sayyari and
 Mirarab 2016). -/
 theorem neg_log_lt_zero_of_lt {z : ℝ} (hz0 : 0 ≤ z) (hz : z < 1 / 3) :
     -log (3 / 2 * (1 - z)) < 0 ∧ External.SayyariMirarab2016.mlLength z = 0 := by
-  sorry
+  refine ⟨neg_lt_zero.2 (log_pos (by linarith)), ?_⟩
+  unfold External.SayyariMirarab2016.mlLength
+  rw [ite_eq_right (not_le.2 hz)]
 
 end AstralMulti

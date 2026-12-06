@@ -48,7 +48,13 @@ def drawn : Finset (Finset (Fin 4)) := unroot {univ, {0, 1}, {0}, {1}, {2}, {3}}
 
 /-- **The important quartet of Fig. 1** (`fig1:examples`): `{1, 5, 9, 12}`. -/
 theorem fig1_important : IsImportant species {ind 1, ind 5, ind 9, ind 12} := by
-  sorry
+  exact isImportant_of_card_image species (by decide) (by decide)
+
+/-- A binary species tree is an unrooted tree. -/
+private theorem fig1_isUnrootedTree {T : Finset (Finset (Fin 4))} (hT : IsBinaryTree T) :
+    IsUnrootedTree T := by
+  obtain ⟨H, hH, hu, -⟩ := hT
+  exact ⟨H, hH, hu⟩
 
 /-- **The top two trivial quartets of Fig. 1** (`fig1:examples`): `{1, 2, 9, 12}` and `{1, 2, 5, 6}` are
 trivial, and every extended species tree induces on them the same resolved tree. -/
@@ -56,18 +62,33 @@ theorem fig1_trivial_resolved :
     ∀ Q ∈ ({{ind 1, ind 2, ind 9, ind 12}, {ind 1, ind 2, ind 5, ind 6}} : Finset (Finset Ind)),
       IsTrivial species Q ∧ ∃ q, ∀ T : Finset (Finset (Fin 4)), IsBinaryTree T →
         topologyOn (extend species T) Q = {q} := by
-  sorry
+  intro Q hQ
+  simp only [mem_insert, mem_singleton] at hQ
+  rcases hQ with rfl | rfl
+  · exact ⟨isTrivial_of_card_image_le species (by decide) (by decide),
+      quartetTree (ind 1) (ind 2) (ind 9) (ind 12) (by decide), fun T hT =>
+        topologyOn_extend_of_three species (by decide) (by decide) (by decide) (by decide)
+          (by decide) (fig1_isUnrootedTree hT)⟩
+  · exact ⟨isTrivial_of_card_image_le species (by decide) (by decide),
+      quartetTree (ind 1) (ind 2) (ind 5) (ind 6) (by decide), fun T hT =>
+        topologyOn_extend_of_two_two species (by decide) (by decide) (by decide) (by decide)
+          (fig1_isUnrootedTree hT)⟩
 
 /-- **The bottom two trivial quartets of Fig. 1** (`fig1:examples`): `{1, 2, 3, 5}` and `{1, 2, 3, 4}` are
 trivial, and every extended species tree leaves them unresolved. -/
 theorem fig1_trivial_unresolved :
     ∀ Q ∈ ({{ind 1, ind 2, ind 3, ind 5}, {ind 1, ind 2, ind 3, ind 4}} : Finset (Finset Ind)),
       IsTrivial species Q ∧ ∀ T : Finset (Finset (Fin 4)), topologyOn (extend species T) Q = ∅ := by
-  sorry
+  intro Q hQ
+  simp only [mem_insert, mem_singleton] at hQ
+  -- three of the individuals are of the species `A`
+  rcases hQ with rfl | rfl <;>
+    exact ⟨isTrivial_of_card_image_le species (by decide) (by decide),
+      topologyOn_extend_of_three_le species (s := 0) (by decide) (by decide)⟩
 
 /-- **The unrooted panel is not the unrooted tree of the rooted panels** (`fig1:drawn`). -/
 theorem fig1_drawn_ne : drawn ≠ unroot rooted := by
-  sorry
+  decide
 
 /-- **The quartet `{1, 2, 5, 9}` is around the branch of `A` in the unrooted panel** (`fig1:around`,
 Section 2.5, "e.g., `{1, 2, 5, 9}` in Fig. 1"): the node next to `A` splits the species into `{A}`,
@@ -78,7 +99,11 @@ theorem fig1_around_drawn :
       {ind 1, ind 2, ind 5, ind 9} ∈
         aroundQuartets (lift species {0}) (lift species {1}) (lift species {2, 3}) ∧
       #(aroundQuartets (lift species {0}) (lift species {1}) (lift species {2, 3})) = 126 := by
-  sorry
+  refine ⟨⟨by decide, by decide, by decide, by decide, by decide⟩, ?_, ?_⟩
+  · rw [aroundQuartets, mem_filter, mem_powersetCard]
+    decide
+  · rw [card_aroundQuartets (by decide) (by decide) (by decide)]
+    decide
 
 /-- **In the rooted panels' tree, `{1, 2, 5, 9}` is not around the branch of `A`** (`fig1:around`): there
 the node next to `A` splits the species into `{A}`, `{B, C}`, `{D}`, and `5` and `9` are on one side. -/
@@ -86,6 +111,8 @@ theorem fig1_around_rooted :
     IsVertexPartition (unroot rooted) {{0}, {1, 2}, {3}} ∧
       {ind 1, ind 2, ind 5, ind 9} ∉
         aroundQuartets (lift species {0}) (lift species {1, 2}) (lift species {3}) := by
-  sorry
+  refine ⟨⟨by decide, by decide, by decide, by decide, by decide⟩, ?_⟩
+  rw [aroundQuartets, mem_filter, mem_powersetCard]
+  decide
 
 end AstralMulti.Figure1
