@@ -1,0 +1,258 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Multi-allele species reconstruction using ASTRAL"
+  description: >-
+    A formalization of M. Rabiee, E. Sayyari and S. Mirarab, "Multi-allele species reconstruction
+    using ASTRAL", Molecular Phylogenetics and Evolution 130 (2019) 286-296. ASTRAL estimates a
+    species tree from gene trees by maximizing the number of quartet trees it shares with them; the
+    paper extends it to several individuals per species. The score of a species tree is that of its
+    extended tree, with the individuals of each species as a polytomy under its leaf, and ASTRAL's
+    dynamic program runs over clusters that keep each species whole and stops at single species.
+
+
+    Proved: quartets of individuals of four species are important and the others trivial; the
+    dynamic program counts an important quartet twice, a quartet of at most two species never and a
+    trivial quartet of three species once, so it optimizes the quartet score, and its value is twice
+    the score up to a quantity that does not depend on the species tree; ASTRAL-multi is
+    statistically consistent under the multispecies coalescent with several individuals per species,
+    for a binary species tree, every search space that holds it and the search space of Section 2.4;
+    the search space of extended
+    trees meets the conditions of the dynamic program once the pendant bipartitions of the individuals
+    are left out; each quartet around a terminal branch lies in two of the d quadripartitions, not in
+    d as the paper says, and averaging the d proportions gives the right one; the maximum-likelihood
+    terminal branch length, for a fraction of agreeing quartets of at least 1/3; the equivalence of
+    the species-level problem with the problem on trees of individuals with every species
+    monophyletic; the FN rate of binary trees is the normalized Robinson-Foulds distance; the examples
+    of Fig. 1, whose unrooted panel does not match its rooted tree. The cited results that the
+    proofs use are proved: the identity of the coalescent with several individuals per species and the
+    coalescent on the extended tree for any number of individuals (asserted by Allman, Degnan,
+    Rhodes 2011a, made for at most two in their 2011b), the four-taxon probabilities and the marginalization of the coalescent, Lemma 1 and
+    the argument of Theorem 2 of Mirarab et al. 2014, and the maximum-likelihood branch length of
+    Sayyari and Mirarab 2016.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["q-bio.PE", "cs.DS", "math.PR"]
+  msc2020: ["92D15", "68W40", "05C05", "60J90", "62F12"]
+
+sources:
+  - title: "Multi-allele species reconstruction using ASTRAL"
+    authors:
+      - "Maryam Rabiee"
+      - "Erfan Sayyari"
+      - "Siavash Mirarab"
+    id: "doi:10.1016/j.ympev.2018.10.033"
+    type: "article"
+    location: "Molecular Phylogenetics and Evolution 130 (2019) 286-296, https://doi.org/10.1016/j.ympev.2018.10.033"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent"
+    authors:
+      - "Elizabeth S. Allman"
+      - "James H. Degnan"
+      - "John A. Rhodes"
+    type: "article"
+    location: "J. Math. Biol. 62 (2011) 833-862, https://doi.org/10.1007/s00285-010-0355-7"
+    relationship: "background"
+    note: "The identity of the multispecies coalescent with several lineages per taxon and the coalescent on the extended species tree, a step of the proof of Corollary 10, made there for at most two lineages per taxon, proved in AstralMulti/External/Allman2011 for any number by the source's reason; the four-taxon probabilities (Sections 4.1 and 5) and Lemma 5, from the theorems of lean4-allman2011."
+  - title: "Determining species tree topologies from clade probabilities under the coalescent"
+    authors:
+      - "Elizabeth S. Allman"
+      - "James H. Degnan"
+      - "John A. Rhodes"
+    type: "article"
+    location: "J. Theor. Biol. 289 (2011) 96-106, https://doi.org/10.1016/j.jtbi.2011.08.006"
+    relationship: "background"
+    note: "Section 2 defines the extended species tree with a polytomy under each taxon and asserts, without proof, the identity of the coalescent processes for any number of individuals; proved in AstralMulti/External/Allman2011."
+  - title: "ASTRAL: genome-scale coalescent-based species tree estimation"
+    authors:
+      - "S. Mirarab"
+      - "R. Reaz"
+      - "Md. S. Bayzid"
+      - "T. Zimmermann"
+      - "M. S. Swenson"
+      - "T. Warnow"
+    type: "article"
+    location: "Bioinformatics 30(17) (2014) i541-i548, https://doi.org/10.1093/bioinformatics/btu462"
+    relationship: "background"
+    note: "Lemma 1 of the supplement (each displayed quartet tree is associated to two nodes) and the argument of Theorem 2 (statistical consistency), which the paper reuses; from lean4-phylogenetics and lean4-astral."
+  - title: "Fast coalescent-based computation of local branch support from quartet frequencies"
+    authors:
+      - "Erfan Sayyari"
+      - "Siavash Mirarab"
+    type: "article"
+    location: "Mol. Biol. Evol. 33 (2016) 1654-1668, https://doi.org/10.1093/molbev/msw079"
+    relationship: "background"
+    note: "The maximum-likelihood branch length from quartet frequencies, proved in AstralMulti/External/SayyariMirarab2016 by the formalization's own argument (Gibbs' inequality, log x <= x - 1)."
+
+related_formalizations:
+  - id: "https://github.com/formal-phylogenetics/lean4-astral"
+    relationship: "dependency"
+    note: "The formalization of Mirarab et al. 2014 (ASTRAL), whose proof of Theorem 2 supplies the steps of the consistency argument."
+  - id: "https://github.com/formal-phylogenetics/lean4-allman2011"
+    relationship: "dependency"
+    note: "The formalization of Allman, Degnan and Rhodes 2011, which proves the four-taxon probabilities, the marginalization of the coalescent and the three-taxon formula used here."
+  - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
+    relationship: "dependency"
+    note: "Trees, quartet trees, the multispecies coalescent and its extended species tree for at most two lineages per taxon, ASTRAL's tripartitions and Lemma 1 in rooted form."
+
+status:
+  scope: >-
+    Every mathematical claim of Section 2 (the quartet score, trivial and important quartets,
+    statistical consistency, the dynamic program, the search space, the branch lengths of terminal
+    branches), of Section 1 (the equivalence with monophyly-constrained trees on the individuals),
+    of Section 3.4 (the FN rate and NRF, the semi-terminal branches) and the examples of Fig. 1 is
+    formalized and proved by the paper's arguments where it gives one. The claim that each quartet
+    around a terminal branch is counted d times is refuted and replaced by its correct form (twice).
+    Consistency is proved for a binary species tree, for every search space that holds it and for the
+    search space of Section 2.4 built from greedy consensus trees of subsampled gene trees. The local
+    posterior probabilities, which the paper only mentions, ASTRAL-III's heuristics and the
+    similarity matrix of Section 2.4, and the experiments are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code 2.1.335 (VS Code extension, Claude Agent SDK)"
+      tool_setup: "The formalize-math-paper skill, version 4.8.1 (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and 15 sub-agents (at most 7 at once) that proved files in parallel, reviewed the statements and the proofs against the paper, searched the literature and checked the report."
+      cost:
+        wall_time: "2.0 hours elapsed (2026-12-05 22:51 to 2026-12-06 00:51 UTC-6) to the audited formalization; 3.4 hours of sub-agent working time; tokens: 1.8 M output, 4.8 M input, 305 M cache reads"
+        spend_usd: "not tracked"
+        hardware: "local machine for Lean; models via API"
+      prompting_notes: "One prompt invoking the skill to formalize the paper, with the instruction to decide without asking and to formalize everything, while other sessions formalized ASTRAL-II and ASTRAL-III."
+  spend_usd: "not tracked"
+  notes: "The formalization, the audit of the paper and the packaging were made by AI agents following the formalize-math-paper skill, under the direction of The-Anh Vu-Le. Agents other than their writers reviewed the statements against the paper before the proofs, and compared the formal proofs with the paper's arguments afterwards. Details: docs/AstralMulti/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    Statements (docs/AstralMulti/REPORT.md, Sections 3 and 4): consistency assumes a binary species
+    tree (E5) and is stated for every search space that respects the species and holds the species
+    tree's bipartitions; a terminal branch is internal in the extended tree with at least two
+    individuals outside its species (E9); the maximum-likelihood formula assumes a fraction of
+    agreeing quartets of at least 1/3 (E11); the claim that each quartet around a terminal branch is
+    counted d times is refuted, and the correct count (twice) and the correct average are proved
+    (E10); the search space keeps only the sides of the extended trees that keep each species whole
+    (E7). Hypotheses that the proofs do not need are dropped in the library (Section 5). Readings
+    (Section 6): trees are split families and hierarchies; gene trees have nonempty leaf sets; the
+    quartet score follows Eq. (2), which counts unresolved restrictions as identical (E2); trivial
+    and important quartets quantify over binary species trees; the counts of Section 2.3 are stated
+    on lifted tripartitions; ASTRAL-multi's output is any tree that backtracking can produce; edge
+    lengths are positive, pendant edges included. Proofs (Section 7): every proof follows the paper's
+    argument; five route differences are uses that the paper leaves implicit (the marginalization of
+    the coalescent, the optimality of the dynamic program in consistency, the constancy of the trivial
+    part of the score) or that the representation makes direct (species-closed parts of lifted
+    tripartitions). The maximum-likelihood length of Sayyari and Mirarab is proved by Gibbs'
+    inequality, not by the source's proof.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-05, before the proofs: every statement against the paper"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-06: the formal proofs against the paper's arguments, and the hidden assumptions of the statements"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-06: the findings of the audit and the report's account of the literature against the paper and the sources"
+  notes: "No human has reviewed the formalization. AI agents reviewed every statement against the paper before the proofs were written, and compared the formal proofs with the paper's arguments; the Challenge is compared to the Solution by Comparator."
+
+alignment:
+  namespace: "AstralMultiChallenge"
+  statements:
+    - source: "Section 2.2 (important quartets)"
+      lean: "AstralMultiChallenge.isImportant_iff"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+      note: "A set of four individuals is important exactly when they are of four species."
+    - source: "Section 2.2 (trivial quartets)"
+      lean: "AstralMultiChallenge.isTrivial_iff"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+      note: "A set of four individuals is trivial exactly when they are of at most three species."
+    - source: "Section 2.3 (optimality)"
+      lean: "AstralMultiChallenge.dp_optimal"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+      note: "With allowed clusters that keep each species whole, ASTRAL-multi returns the extended tree of a binary species tree of largest quartet score among those drawing from them."
+    - source: "Section 2.3 (important quartets counted twice)"
+      lean: "AstralMultiChallenge.card_dpAnchors_of_four"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+      note: "Twice if the extended species tree displays it, never otherwise."
+    - source: "Section 2.3 (quartets of at most two species never counted)"
+      lean: "AstralMultiChallenge.dpAnchors_of_le_two"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+    - source: "Section 2.3 (trivial quartets of three species counted once)"
+      lean: "AstralMultiChallenge.card_dpAnchors_of_three"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+    - source: "Section 2.3 (the value of the recursion)"
+      lean: "AstralMultiChallenge.dp_value"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+      note: "Twice the score, minus twice its part on trivial quartets, plus the weight of the trivial quartets that the recursion counts."
+    - source: "Section 2.2 (statistical consistency)"
+      lean: "AstralMultiChallenge.consistency"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+      note: "For a binary species tree, the probability that ASTRAL-multi returns the extended species tree, for every search space that respects the species and holds its bipartitions, tends to 1."
+    - source: "Sections 2.2 and 2.4 (statistical consistency with the search space of Section 2.4)"
+      lean: "AstralMultiChallenge.consistency_default"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+      note: "The same with the search space built from the greedy consensus of subsampled gene trees, for any choice of the subsampled individuals and any rule for breaking ties."
+    - source: "Section 2.5 (each quartet in two quadripartitions)"
+      lean: "AstralMultiChallenge.card_filter_mem_quadQuartets"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+    - source: "Section 2.5 (not d quadripartitions)"
+      lean: "AstralMultiChallenge.not_forall_card_eq_d"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+      note: "Refutes the paper's 'counted each quartet exactly d times' for d >= 3."
+    - source: "Section 2.5 (the average over the quadripartitions)"
+      lean: "AstralMultiChallenge.average_quadQuartets"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+    - source: "Section 2.5 (the quartets around a terminal branch)"
+      lean: "AstralMultiChallenge.card_aroundQuartets"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+    - source: "Section 2.5 (the maximum-likelihood branch length)"
+      lean: "AstralMultiChallenge.mlLength_isMax"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+      note: "For 1/3 <= z < 1, -ln(3/2 (1 - z)) is the unique maximizer of the likelihood over nonnegative lengths."
+    - source: "Section 1 (monophyly-constrained trees on the individuals)"
+      lean: "AstralMultiChallenge.isMax_quartetScore_iff"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+    - source: "Section 3.4 (FN rate and NRF)"
+      lean: "AstralMultiChallenge.fnRate_eq_nrfDistance"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+    - source: "Section 2.4 (the default number of rounds)"
+      lean: "AstralMultiChallenge.defaultRounds_examples"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+    - source: "The model (samples exist)"
+      lean: "AstralMultiChallenge.exists_isMultiSample"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+      note: "Independent gene trees under the multispecies coalescent with several individuals per species exist, so the consistency theorem is not vacuous."
+    - source: "The multispecies coalescent with two individuals of a species"
+      lean: "AstralMultiChallenge.rootedDist_two_individuals"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+      note: "Two individuals of a species with pendant length t form a cherry with probability 1 - (2/3) e^(-t); ties the Challenge's definition of the coalescent to a known value."
+    - source: "ASTRAL-multi on identical gene trees"
+      lean: "AstralMultiChallenge.returns_of_forall_eq_extend"
+      module: "AstralMulti.Challenge"
+      status: "proved"
+      note: "If every gene tree is the extended tree of a binary species tree, ASTRAL-multi returns it."
