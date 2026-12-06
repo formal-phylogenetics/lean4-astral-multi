@@ -735,24 +735,70 @@ private theorem dp_isSplitBy_lift_iff {q : QuartetTree R} (hq : #(q.taxa.image m
                      exact mem_insert_of_mem (mem_singleton_self _))
 
 omit [Fintype S] in
-/-- A quartet tree whose cherry `{b, c}` has its two individuals in two parts and whose other cherry
-is of a species of the third part is split by the lifted tripartition. -/
-private theorem dp_isSplitBy_lift {X Y Z : Finset S} {q : QuartetTree R} {b c : R} {σ : S}
-    (hQ : ({b, c} : Finset R) ∈ q.val) (hP : ∀ r ∈ q.taxa \ {b, c}, m r = σ) (hσ : σ ∈ Z)
-    (h : (m b ∈ X ∧ m c ∈ Y) ∨ (m c ∈ X ∧ m b ∈ Y)) :
-    IsSplitBy (lift m X) (lift m Y) (lift m Z) q := by
-  have hZ : q.taxa \ {b, c} ⊆ lift m Z := fun r hr => (mem_lift m).2 (hP r hr ▸ hσ)
-  rcases h with ⟨hb, hc⟩ | ⟨hc, hb⟩
-  · exact ⟨b, (mem_lift m).2 hb, c, (mem_lift m).2 hc, hQ, hZ⟩
-  · exact ⟨c, (mem_lift m).2 hc, b, (mem_lift m).2 hb, by rwa [pair_comm], by rwa [pair_comm]⟩
-
-omit [Fintype S] in
 private theorem dp_isAnchoredAt_lift_iff {q : QuartetTree R} (hq : #(q.taxa.image m) = 4)
     (A B C : Finset S) :
     IsAnchoredAt (lift m A) (lift m B) (lift m C) q ↔
       IsAnchoredAt A B C ⟨speciesQuartet m q, isQuartetTree_speciesQuartet hq⟩ := by
   unfold IsAnchoredAt
   rw [dp_isSplitBy_lift_iff hq, dp_isSplitBy_lift_iff hq, dp_isSplitBy_lift_iff hq]
+
+/-- The cluster `U` of `H` separates the species `T` into three parts: two children of `U`, and the
+complement of `U`, each hold some of them. -/
+private def Separates (H : Finset (Finset S)) (U T : Finset S) : Prop :=
+  ∃ A ∈ childClusters H U, ∃ B ∈ childClusters H U, A ≠ B ∧
+    (T ∩ A).Nonempty ∧ (T ∩ B).Nonempty ∧ (T \ U).Nonempty
+
+/-- A cluster separates three species into three parts exactly when it holds exactly two of them and
+is the least cluster holding those two. -/
+private theorem dp_separates_iff {H : Finset (Finset S)} (hH : IsHierarchy H) {T U : Finset S}
+    (hT : #T = 3) (hU : U ∈ H) :
+    Separates H U T ↔ #(T ∩ U) = 2 ∧ lca H (T ∩ U) = U := by
+  constructor
+  · rintro ⟨A, hA, B, hB, hne, ⟨u, hu⟩, ⟨v, hv⟩, ⟨t, ht⟩⟩
+    obtain ⟨huT, huA⟩ := mem_inter.1 hu
+    obtain ⟨hvT, hvB⟩ := mem_inter.1 hv
+    obtain ⟨htT, htU⟩ := mem_sdiff.1 ht
+    have huv : u ≠ v := fun e =>
+      disjoint_left.1 (hH.disjoint_of_mem_childClusters hA hB hne) huA (e ▸ hvB)
+    have hsub : ({u, v} : Finset S) ⊆ T ∩ U :=
+      insert_subset (mem_inter.2 ⟨huT, (mem_childClusters.1 hA).2.1.subset huA⟩)
+        (singleton_subset_iff.2 (mem_inter.2 ⟨hvT, (mem_childClusters.1 hB).2.1.subset hvB⟩))
+    have hlt : #(T ∩ U) < 3 := by
+      rw [← hT]
+      exact card_lt_card ((ssubset_iff_of_subset inter_subset_left).2
+        ⟨t, htT, fun h => htU (mem_inter.1 h).2⟩)
+    have h2 : #(T ∩ U) = 2 := by
+      have := card_le_card hsub
+      rw [card_pair huv] at this
+      omega
+    have heq : ({u, v} : Finset S) = T ∩ U :=
+      eq_of_subset_of_card_le hsub (by rw [h2, card_pair huv])
+    refine ⟨h2, ?_⟩
+    rw [← heq]
+    exact hH.lca_pair_eq_of_mem_childClusters hU hA hB hne huA hvB
+  · rintro ⟨h2, hlca⟩
+    obtain ⟨u, v, huv, huvT⟩ := card_eq_two.1 h2
+    have hu : u ∈ T ∩ U := huvT ▸ mem_insert_self u {v}
+    have hv : v ∈ T ∩ U := huvT ▸ mem_insert_of_mem (mem_singleton_self v)
+    have hU2 : 2 ≤ #U := by
+      have := card_le_card
+        (insert_subset (mem_inter.1 hu).2 (singleton_subset_iff.2 (mem_inter.1 hv).2))
+      rwa [card_pair huv] at this
+    obtain ⟨A, hA, huA⟩ := hH.exists_mem_childClusters hU2 (mem_inter.1 hu).2
+    obtain ⟨B, hB, hvB⟩ := hH.exists_mem_childClusters hU2 (mem_inter.1 hv).2
+    -- `u` and `v` lie in different children, since `U` is the least cluster holding them
+    have hne : A ≠ B := by
+      rintro rfl
+      obtain ⟨hAH, hAU, -⟩ := mem_childClusters.1 hA
+      have : lca H (T ∩ U) ⊆ A := by
+        rw [huvT]
+        exact lca_subset hAH (insert_subset huA (singleton_subset_iff.2 hvB))
+      rw [hlca] at this
+      exact not_subset_of_ssubset hAU this
+    have hout : (T \ U).Nonempty :=
+      card_pos.1 (by have := card_sdiff_add_card_inter T U; omega)
+    exact ⟨A, hA, B, hB, hne, ⟨u, mem_inter.2 ⟨(mem_inter.1 hu).1, huA⟩⟩,
+      ⟨v, mem_inter.2 ⟨(mem_inter.1 hv).1, hvB⟩⟩, hout⟩
 
 /-- In a hierarchy, two clusters each holding exactly two of three species, and least among the
 clusters holding those two, are equal: the two pairs share a species, so the clusters are nested,
@@ -778,13 +824,11 @@ private theorem dp_eq_of_lca {H : Finset (Finset S)} (hH : IsHierarchy H) {T U U
       eq_of_subset_of_card_le (inter_subset_inter_left hsub) (by omega)
     rw [← h, ← h', heq]
 
-/-- **Three species have exactly one separating cluster.** In a binary hierarchy, exactly one
-cluster holds exactly two of three given species and is the least cluster holding them. Below the
-least cluster holding the three, its two children split them as two and one; the least cluster
-holding the two is that cluster. -/
-private theorem dp_card_filter_lca {H : Finset (Finset S)} (hH : IsBinaryHierarchy H)
-    {T : Finset S} (hT : #T = 3) :
-    #(H.filter fun U => #(T ∩ U) = 2 ∧ lca H (T ∩ U) = U) = 1 := by
+/-- **Three species have a separating cluster** in a binary hierarchy: below the least cluster
+holding the three, its two children split them as two and one, and the least cluster holding the
+two separates the three. -/
+private theorem dp_exists_separates {H : Finset (Finset S)} (hH : IsBinaryHierarchy H)
+    {T : Finset S} (hT : #T = 3) : ∃ U ∈ H, Separates H U T := by
   obtain ⟨hHier, hbin⟩ := isBinaryHierarchy_iff_card_childClusters.1 hH
   have hTne : T.Nonempty := card_pos.1 (by omega)
   -- a cluster holding exactly two of the three species
@@ -825,15 +869,60 @@ private theorem dp_card_filter_lca {H : Finset (Finset S)} (hH : IsBinaryHierarc
   have heq : T ∩ lca H (T ∩ K) = T ∩ K := by
     refine Subset.antisymm (inter_subset_inter_left hU₀K) fun s hs => ?_
     exact mem_inter.2 ⟨(mem_inter.1 hs).1, subset_lca H (T ∩ K) hs⟩
-  rw [card_eq_one]
-  refine ⟨lca H (T ∩ K), ?_⟩
-  ext U
-  rw [mem_filter, mem_singleton]
-  constructor
-  · rintro ⟨hU, h2, h⟩
-    exact dp_eq_of_lca hHier hT hU hU₀ h2 h (by rw [heq, hK2]) (by rw [heq])
-  · rintro rfl
-    exact ⟨hU₀, by rw [heq, hK2], by rw [heq]⟩
+  exact ⟨_, hU₀, (dp_separates_iff hHier hT hU₀).2 ⟨by rw [heq, hK2], by rw [heq]⟩⟩
+
+/-- **At most one cluster separates three leaves**, a step that the paper leaves out: in a rooted
+tree, two clusters that separate three given leaves into three parts are equal. Each of them holds
+exactly two of the leaves and is the least cluster holding them; the two pairs share a leaf, so the
+clusters are nested and hold the same pair. With the existence of a separating cluster, exactly one
+cluster of a binary rooted tree separates three given leaves into three parts. -/
+private theorem dp_separates_unique {H : Finset (Finset S)} (hH : IsHierarchy H)
+    {T U U' : Finset S} (hT : #T = 3) (hU : U ∈ H) (hU' : U' ∈ H) (h : Separates H U T)
+    (h' : Separates H U' T) : U = U' := by
+  obtain ⟨h2, hl⟩ := (dp_separates_iff hH hT hU).1 h
+  obtain ⟨h2', hl'⟩ := (dp_separates_iff hH hT hU').1 h'
+  exact dp_eq_of_lca hH hT hU hU' h2 hl h2' hl'
+
+/-- **The cherry of one species is never split** (Section 2.3: "there could never be a tripartition
+where `b` and `c` belong to one side, `a₁` to another side, and `a₂` to a third side"): two
+individuals of one species never lie in two different parts of a lifted tripartition, since the
+parts are lifts of disjoint sets of species. -/
+private theorem dp_not_isCherryAnchor (hm : Function.Surjective m) {H : Finset (Finset S)}
+    (hH : IsHierarchy H) {U : Finset S} {P Q : Finset R} (hP : ∀ x ∈ P, ∀ y ∈ P, m x = m y) :
+    ¬ IsCherryAnchor (H.image (lift m)) (lift m U) P Q := by
+  rintro ⟨A', hA', B', hB', hne, a, ha, b, rfl, h⟩
+  rw [dp_childClusters_image_lift hm] at hA' hB'
+  obtain ⟨A, hA, rfl⟩ := mem_image.1 hA'
+  obtain ⟨B, hB, rfl⟩ := mem_image.1 hB'
+  -- `b` is of the species of `a`, so it lies in the lift of `A`, as `a` does
+  have hbA : b ∈ lift m A := isSpeciesClosed_lift m A a b
+    (hP a (mem_insert_self a {b}) b (mem_insert_of_mem (mem_singleton_self b))) ha
+  rcases h with ⟨hbB, -⟩ | ⟨hbU, -⟩
+  · exact disjoint_left.1 (dp_disjoint_lift (hH.disjoint_of_mem_childClusters hA hB
+      fun e => hne (e ▸ rfl))) hbA hbB
+  · exact hbU (lift_mono m (mem_childClusters.1 hA).2.1.subset hbA)
+
+/-- The cherry `{b, c}` of a quartet tree is split at a cluster `U` when `b` lies in the lift of a
+child `A` of `U` and either `c` lies in the lift of another child and the other cherry outside the
+lift of `U`, or `c` lies outside the lift of `U` and the other cherry in the lift of another
+child. -/
+private theorem dp_isCherryAnchor_lift (hm : Function.Surjective m) {H : Finset (Finset S)}
+    {U A B : Finset S} (hA : A ∈ childClusters H U) (hB : B ∈ childClusters H U) (hne : A ≠ B)
+    {P Q : Finset R} {b c : R} (hQ : Q = {b, c}) (hb : m b ∈ A)
+    (h : (m c ∈ B ∧ ∀ r ∈ P, m r ∉ U) ∨ (m c ∉ U ∧ ∀ r ∈ P, m r ∈ B)) :
+    IsCherryAnchor (H.image (lift m)) (lift m U) Q P := by
+  have hA' : lift m A ∈ childClusters (H.image (lift m)) (lift m U) := by
+    rw [dp_childClusters_image_lift hm]
+    exact mem_image_of_mem _ hA
+  have hB' : lift m B ∈ childClusters (H.image (lift m)) (lift m U) := by
+    rw [dp_childClusters_image_lift hm]
+    exact mem_image_of_mem _ hB
+  refine ⟨_, hA', _, hB', fun e => hne (lift_injective hm e), b, (mem_lift m).2 hb, c, hQ, ?_⟩
+  rcases h with ⟨hc, hP⟩ | ⟨hc, hP⟩
+  · refine Or.inl ⟨(mem_lift m).2 hc, fun r hr => ?_⟩
+    rw [← lift_compl, mem_lift, mem_compl]
+    exact hP r hr
+  · exact Or.inr ⟨fun h => hc ((mem_lift m).1 h), fun r hr => (mem_lift m).2 (hP r hr)⟩
 
 /-- Three items, each in one of three parts, no two in the same part, are in three different
 parts. -/
@@ -855,124 +944,90 @@ private theorem dp_three_parts {a₁ a₂ a₃ b₁ b₂ b₃ c₁ c₂ c₃ : P
     | exact Or.inr (Or.inl ⟨ha, Or.inl ⟨hb, hc⟩⟩) | exact Or.inr (Or.inl ⟨ha, Or.inr ⟨hc, hb⟩⟩)
     | exact Or.inr (Or.inr ⟨ha, Or.inl ⟨hb, hc⟩⟩) | exact Or.inr (Or.inr ⟨ha, Or.inr ⟨hc, hb⟩⟩)
 
-/-- A quartet tree `a₁a₂|bc` of three species is associated to the tripartition of the individuals
-into the lifted children of a cluster and its lifted complement exactly when the cluster holds
-exactly two of the three species and is the least cluster holding them. -/
-private theorem dp_isAnchorOf_iff_of_three (hm : Function.Surjective m) {H : Finset (Finset S)}
-    (hH : IsHierarchy H) {q : QuartetTree R} (hq : #(q.taxa.image m) = 3)
-    (hB : ∃ B ∈ q.val, #(B.image m) = 1) {U : Finset S} (hU : U ∈ H) :
-    IsAnchorOf (H.image (lift m)) (lift m U) q ↔
-      #(q.taxa.image m ∩ U) = 2 ∧ lca H (q.taxa.image m ∩ U) = U := by
+/-- For a quartet tree `a₁a₂|bc` of three species, with the cherry `P = {a₁, a₂}` of species `σ`,
+the cherry `{b, c}` is split at a cluster exactly when the cluster separates the three species:
+`b` and `c` then lie in two of the three parts, and `a₁, a₂` in the third. -/
+private theorem dp_isCherryAnchor_iff_separates (hm : Function.Surjective m)
+    {H : Finset (Finset S)} (hH : IsHierarchy H) {q : QuartetTree R} (hq : #(q.taxa.image m) = 3)
+    {P : Finset R} (hP : P ∈ q.val) {σ : S} (hPσ : ∀ r ∈ P, m r = σ) {U : Finset S} :
+    IsCherryAnchor (H.image (lift m)) (lift m U) (q.taxa \ P) P ↔
+      Separates H U (q.taxa.image m) := by
   set T := q.taxa.image m with hTdef
-  rw [dp_isAnchorOf_iff hm]
+  have hPq := q.subset_taxa hP
+  obtain ⟨a, ha⟩ : P.Nonempty := card_pos.1 (by rw [q.card_of_mem hP]; omega)
   constructor
-  · rintro ⟨A, hA, B, hB', hne, h⟩
-    have hAB := hH.disjoint_of_mem_childClusters hA hB' hne
+  · rintro ⟨A', hA', B', hB', hne, b, hb, c, hQ, h⟩
+    rw [dp_childClusters_image_lift hm] at hA' hB'
+    obtain ⟨A, hA, rfl⟩ := mem_image.1 hA'
+    obtain ⟨B, hB, rfl⟩ := mem_image.1 hB'
+    have hbq : b ∈ q.taxa := (mem_sdiff.1 (hQ ▸ mem_insert_self b {c})).1
+    have hcq : c ∈ q.taxa := (mem_sdiff.1 (hQ ▸ mem_insert_of_mem (mem_singleton_self c))).1
+    refine ⟨A, hA, B, hB, fun e => hne (e ▸ rfl),
+      ⟨m b, mem_inter.2 ⟨mem_image_of_mem m hbq, (mem_lift m).1 hb⟩⟩, ?_⟩
+    rcases h with ⟨hcB, hPU⟩ | ⟨hcU, hPB⟩
+    · have haU := hPU ha
+      rw [← lift_compl, mem_lift] at haU
+      exact ⟨⟨m c, mem_inter.2 ⟨mem_image_of_mem m hcq, (mem_lift m).1 hcB⟩⟩,
+        ⟨m a, mem_sdiff.2 ⟨mem_image_of_mem m (hPq ha), mem_compl.1 haU⟩⟩⟩
+    · exact ⟨⟨m a, mem_inter.2 ⟨mem_image_of_mem m (hPq ha), (mem_lift m).1 (hPB ha)⟩⟩,
+        ⟨m c, mem_sdiff.2 ⟨mem_image_of_mem m hcq, fun h => hcU ((mem_lift m).2 h)⟩⟩⟩
+  · rintro ⟨A, hA, B, hB, hne, ⟨u, hu⟩, ⟨v, hv⟩, ⟨t, ht⟩⟩
+    obtain ⟨huT, huA⟩ := mem_inter.1 hu
+    obtain ⟨hvT, hvB⟩ := mem_inter.1 hv
+    obtain ⟨htT, htU⟩ := mem_sdiff.1 ht
+    have hAB := hH.disjoint_of_mem_childClusters hA hB hne
     have hAU := (mem_childClusters.1 hA).2.1.subset
-    obtain ⟨⟨x, hx, hxA⟩, ⟨y, hy, hyB⟩, ⟨z, hz, hzC⟩⟩ := dp_exists_of_isAnchoredAt h
-    rw [mem_lift] at hxA hyB hzC
-    have hxy : m x ≠ m y := fun e => disjoint_left.1 hAB hxA (e ▸ hyB)
-    have hsub : ({m x, m y} : Finset S) ⊆ T ∩ U := by
-      refine insert_subset (mem_inter.2 ⟨mem_image_of_mem m hx, hAU hxA⟩)
-        (singleton_subset_iff.2 (mem_inter.2 ⟨mem_image_of_mem m hy,
-          (mem_childClusters.1 hB').2.1.subset hyB⟩))
-    have hlt : #(T ∩ U) < 3 := by
-      rw [← hq]
-      refine card_lt_card ((ssubset_iff_of_subset inter_subset_left).2 ⟨m z, mem_image_of_mem m hz,
-        fun h => mem_compl.1 hzC (mem_inter.1 h).2⟩)
-    have h2 : #(T ∩ U) = 2 := by
-      have := card_le_card hsub
-      rw [card_pair hxy] at this
-      omega
-    have heq : ({m x, m y} : Finset S) = T ∩ U :=
-      eq_of_subset_of_card_le hsub (by rw [h2, card_pair hxy])
-    refine ⟨h2, ?_⟩
-    rw [← heq]
-    exact hH.lca_pair_eq_of_mem_childClusters hU hA hB' hne hxA hyB
-  · rintro ⟨h2, hlca⟩
-    obtain ⟨u, v, huv, huvT⟩ := card_eq_two.1 h2
-    have huU : u ∈ U := (mem_inter.1 (huvT ▸ mem_insert_self u {v})).2
-    have hvU : v ∈ U := (mem_inter.1 (huvT ▸ mem_insert_of_mem (mem_singleton_self v))).2
-    have hU2 : 2 ≤ #U := by
-      have := card_le_card (insert_subset huU (singleton_subset_iff.2 hvU))
-      rwa [card_pair huv] at this
-    obtain ⟨A, hA, huA⟩ := hH.exists_mem_childClusters hU2 huU
-    obtain ⟨B, hB', hvB⟩ := hH.exists_mem_childClusters hU2 hvU
-    have hne : A ≠ B := by
-      rintro rfl
-      obtain ⟨hAH, hAU, -⟩ := mem_childClusters.1 hA
-      have : lca H (T ∩ U) ⊆ A := by
-        rw [huvT]
-        exact lca_subset hAH (insert_subset huA (singleton_subset_iff.2 hvB))
-      rw [hlca] at this
-      exact not_subset_of_ssubset hAU this
-    have hAB := hH.disjoint_of_mem_childClusters hA hB' hne
-    have hAU := (mem_childClusters.1 hA).2.1.subset
-    have hBU := (mem_childClusters.1 hB').2.1.subset
-    -- every species of `q` lies in one part, and no part holds two of them
+    have hBU := (mem_childClusters.1 hB).2.1.subset
+    -- the three parts hold one species each
+    have huv : u ≠ v := fun e => disjoint_left.1 hAB huA (e ▸ hvB)
+    have hut : u ≠ t := fun e => htU (e ▸ hAU huA)
+    have hvt : v ≠ t := fun e => htU (e ▸ hBU hvB)
+    have hT3 : T = {u, v, t} := (eq_of_subset_of_card_le
+      (insert_subset huT (insert_subset hvT (singleton_subset_iff.2 htT)))
+      (by rw [hq, card_eq_three.2 ⟨u, v, t, huv, hut, hvt, rfl⟩])).symm
+    have hloc : ∀ s ∈ T, (s ∈ A → s = u) ∧ (s ∈ B → s = v) ∧ (s ∈ Uᶜ → s = t) := by
+      intro s hs
+      rw [hT3, mem_insert, mem_insert, mem_singleton] at hs
+      rcases hs with rfl | rfl | rfl
+      · exact ⟨fun _ => rfl, fun h => absurd h (disjoint_left.1 hAB huA),
+          fun h => absurd (hAU huA) (mem_compl.1 h)⟩
+      · exact ⟨fun h => absurd hvB (disjoint_left.1 hAB h), fun _ => rfl,
+          fun h => absurd (hBU hvB) (mem_compl.1 h)⟩
+      · exact ⟨fun h => absurd (hAU h) htU, fun h => absurd (hBU h) htU, fun _ => rfl⟩
     have hpart : ∀ s ∈ T, s ∈ A ∨ s ∈ B ∨ s ∈ Uᶜ := by
       intro s hs
-      by_cases hsU : s ∈ U
-      · have : s ∈ ({u, v} : Finset S) := huvT ▸ mem_inter.2 ⟨hs, hsU⟩
-        rcases mem_insert.1 this with rfl | h
-        · exact Or.inl huA
-        · rw [mem_singleton] at h
-          subst h
-          exact Or.inr (Or.inl hvB)
-      · exact Or.inr (Or.inr (mem_compl.2 hsU))
-    have hout : #(T \ U) = 1 := by
-      have := card_sdiff_add_card_inter T U
-      omega
+      rw [hT3, mem_insert, mem_insert, mem_singleton] at hs
+      rcases hs with rfl | rfl | rfl
+      · exact Or.inl huA
+      · exact Or.inr (Or.inl hvB)
+      · exact Or.inr (Or.inr (mem_compl.2 htU))
     have hexcl : ∀ s ∈ T, ∀ s' ∈ T, s ≠ s' →
         ¬ (s ∈ A ∧ s' ∈ A) ∧ ¬ (s ∈ B ∧ s' ∈ B) ∧ ¬ (s ∈ Uᶜ ∧ s' ∈ Uᶜ) := by
       intro s hs s' hs' hss'
-      have hin : ∀ t ∈ T, t ∈ U → t = u ∨ t = v := fun t ht htU => by
-        have : t ∈ ({u, v} : Finset S) := huvT ▸ mem_inter.2 ⟨ht, htU⟩
-        rcases mem_insert.1 this with h | h
-        · exact Or.inl h
-        · exact Or.inr (mem_singleton.1 h)
       refine ⟨fun ⟨h1, h2⟩ => ?_, fun ⟨h1, h2⟩ => ?_, fun ⟨h1, h2⟩ => ?_⟩
-      · have hvA : v ∉ A := fun h => disjoint_left.1 hAB h hvB
-        rcases hin s hs (hAU h1) with rfl | rfl <;> rcases hin s' hs' (hAU h2) with rfl | rfl
-        all_goals first | exact hss' rfl | exact hvA ‹_›
-      · have huB : u ∉ B := fun h => disjoint_left.1 hAB huA h
-        rcases hin s hs (hBU h1) with rfl | rfl <;> rcases hin s' hs' (hBU h2) with rfl | rfl
-        all_goals first | exact hss' rfl | exact huB ‹_›
-      · obtain ⟨t, ht⟩ := card_eq_one.1 hout
-        have h1' : s ∈ T \ U := mem_sdiff.2 ⟨hs, mem_compl.1 h1⟩
-        have h2' : s' ∈ T \ U := mem_sdiff.2 ⟨hs', mem_compl.1 h2⟩
-        rw [ht, mem_singleton] at h1' h2'
-        exact hss' (h1'.trans h2'.symm)
-    -- the cherries of `q`: `P` of one species `σ`, and `{b, c}`
-    obtain ⟨P, hP, hP1⟩ := hB
-    obtain ⟨σ, hσ⟩ := card_eq_one.1 hP1
-    have hQ := q.sdiff_mem hP
-    obtain ⟨b, c, hbc, hQbc⟩ := card_eq_two.1 (q.card_of_mem hQ)
-    have hPσ : ∀ r ∈ q.taxa \ {b, c}, m r = σ := by
-      intro r hr
-      rw [← hQbc, Finset.sdiff_sdiff_eq_self (q.subset_taxa hP)] at hr
-      have : m r ∈ P.image m := mem_image_of_mem m hr
-      rwa [hσ, mem_singleton] at this
+      · exact hss' (((hloc s hs).1 h1).trans ((hloc s' hs').1 h2).symm)
+      · exact hss' (((hloc s hs).2.1 h1).trans ((hloc s' hs').2.1 h2).symm)
+      · exact hss' (((hloc s hs).2.2 h1).trans ((hloc s' hs').2.2 h2).symm)
+    -- the other cherry `{b, c}`, and the three species `σ`, `m b`, `m c`, which are distinct
+    obtain ⟨b, c, hbc, hQbc⟩ := card_eq_two.1 (q.card_of_mem (q.sdiff_mem hP))
+    have hQcb : q.taxa \ P = {c, b} := hQbc.trans (pair_comm b c)
     have hbq : b ∈ q.taxa := (mem_sdiff.1 (hQbc ▸ mem_insert_self b {c})).1
     have hcq : c ∈ q.taxa := (mem_sdiff.1 (hQbc ▸ mem_insert_of_mem (mem_singleton_self c))).1
-    obtain ⟨a, ha⟩ : (q.taxa \ {b, c}).Nonempty := by
-      rw [← hQbc, Finset.sdiff_sdiff_eq_self (q.subset_taxa hP)]
-      exact card_pos.1 (by rw [q.card_of_mem hP]; omega)
-    have hσT : σ ∈ T := hPσ a ha ▸ mem_image_of_mem m (mem_sdiff.1 ha).1
+    have hσT : σ ∈ T := hPσ a ha ▸ mem_image_of_mem m (hPq ha)
     have hbT : m b ∈ T := mem_image_of_mem m hbq
     have hcT : m c ∈ T := mem_image_of_mem m hcq
-    -- the three species are distinct
     have hTeq : T = {σ, m b, m c} := by
       refine Subset.antisymm (fun s hs => ?_) (insert_subset hσT (insert_subset hbT
         (singleton_subset_iff.2 hcT)))
       obtain ⟨r, hr, rfl⟩ := mem_image.1 hs
-      by_cases hrbc : r ∈ ({b, c} : Finset R)
-      · rcases mem_insert.1 hrbc with rfl | h
+      by_cases hrP : r ∈ P
+      · rw [hPσ r hrP]
+        exact mem_insert_self _ _
+      · have : r ∈ ({b, c} : Finset R) := hQbc ▸ mem_sdiff.2 ⟨hr, hrP⟩
+        rcases mem_insert.1 this with rfl | h
         · exact mem_insert_of_mem (mem_insert_self _ _)
         · rw [mem_singleton.1 h]
           exact mem_insert_of_mem (mem_insert_of_mem (mem_singleton_self _))
-      · rw [hPσ r (mem_sdiff.2 ⟨hr, hrbc⟩)]
-        exact mem_insert_self _ _
     have h3 := hq
     rw [hTeq] at h3
     have hσb : σ ≠ m b := fun h => by
@@ -984,17 +1039,20 @@ private theorem dp_isAnchorOf_iff_of_three (hm : Function.Surjective m) {H : Fin
     have hbc' : m b ≠ m c := fun h => by
       rw [h, pair_eq_singleton] at h3
       exact absurd (h3 ▸ card_le_two) (by norm_num)
-    have key : (σ ∈ Uᶜ ∧ ((m b ∈ A ∧ m c ∈ B) ∨ (m c ∈ A ∧ m b ∈ B))) ∨
-        (σ ∈ A ∧ ((m b ∈ B ∧ m c ∈ Uᶜ) ∨ (m c ∈ B ∧ m b ∈ Uᶜ))) ∨
-        (σ ∈ B ∧ ((m b ∈ Uᶜ ∧ m c ∈ A) ∨ (m c ∈ Uᶜ ∧ m b ∈ A))) := by
-      exact dp_three_parts (hpart σ hσT) (hpart (m b) hbT) (hpart (m c) hcT)
+    have hPout : σ ∈ Uᶜ → ∀ r ∈ P, m r ∉ U := fun h r hr => (hPσ r hr) ▸ mem_compl.1 h
+    have hPin : ∀ {X : Finset S}, σ ∈ X → ∀ r ∈ P, m r ∈ X := fun h r hr => (hPσ r hr) ▸ h
+    -- the three species lie in the three parts, one in each
+    rcases dp_three_parts (hpart σ hσT) (hpart (m b) hbT) (hpart (m c) hcT)
         (hexcl σ hσT (m b) hbT hσb) (hexcl σ hσT (m c) hcT hσc) (hexcl (m b) hbT (m c) hcT hbc')
-    have hQ' : ({b, c} : Finset R) ∈ q.val := hQbc ▸ hQ
-    refine ⟨A, hA, B, hB', hne, ?_⟩
-    rcases key with ⟨hσ', h⟩ | ⟨hσ', h⟩ | ⟨hσ', h⟩
-    · exact Or.inl (dp_isSplitBy_lift hQ' hPσ hσ' h)
-    · exact Or.inr (Or.inl (dp_isSplitBy_lift hQ' hPσ hσ' h))
-    · exact Or.inr (Or.inr (dp_isSplitBy_lift hQ' hPσ hσ' h))
+      with ⟨hσ', ⟨hb, hc⟩ | ⟨hc, hb⟩⟩ | ⟨hσ', ⟨hb, hc⟩ | ⟨hc, hb⟩⟩ | ⟨hσ', ⟨hb, hc⟩ | ⟨hc, hb⟩⟩
+    · exact dp_isCherryAnchor_lift hm hA hB hne hQbc hb (Or.inl ⟨hc, hPout hσ'⟩)
+    · exact dp_isCherryAnchor_lift hm hA hB hne hQcb hc (Or.inl ⟨hb, hPout hσ'⟩)
+    · exact dp_isCherryAnchor_lift hm hB hA hne.symm hQbc hb
+        (Or.inr ⟨mem_compl.1 hc, hPin hσ'⟩)
+    · exact dp_isCherryAnchor_lift hm hB hA hne.symm hQcb hc
+        (Or.inr ⟨mem_compl.1 hb, hPin hσ'⟩)
+    · exact dp_isCherryAnchor_lift hm hA hB hne hQcb hc (Or.inr ⟨mem_compl.1 hb, hPin hσ'⟩)
+    · exact dp_isCherryAnchor_lift hm hA hB hne hQbc hb (Or.inr ⟨mem_compl.1 hc, hPin hσ'⟩)
 
 end Anchors
 
@@ -1049,21 +1107,43 @@ theorem dpAnchors_of_le_two (hm : Function.Surjective m) {H : Finset (Finset S)}
   have := card_le_card hsub
   omega
 
-/-- **A trivial quartet of three species is counted exactly once** (`sec2.3:three-once`,
-`sec2.3:three-exists`, Section 2.3: for `Q = {a₁, a₂, b, c}` with `m(a₁) = m(a₂)`, "For any species
-considered by the search space of the dynamic programming, there exist a tripartition … where `a₁`
-and `a₂` belong to one side, `b` belongs to a different side, and `c` belongs to the third side … Note
-that this is true for any tree that the dynamic programming could produce. Moreover, these quartets
-will be counted only once"): the quartet tree `a₁a₂|bc` is counted at exactly one cluster of every
-binary rooted species tree. -/
+/-- **A trivial quartet of three species is counted exactly once** (`sec2.3:three-once`, Section
+2.3: for `Q = {a₁, a₂, b, c}` with `m(a₁) = m(a₂)`, "For any species considered by the search space
+of the dynamic programming, there exist a tripartition … where `a₁` and `a₂` belong to one side, `b`
+belongs to a different side, and `c` belongs to the third side … Note that this is true for any tree
+that the dynamic programming could produce. Moreover, these quartets will be counted only once since
+there could never be a tripartition where `b` and `c` belong to one side, `a₁` to another side, and
+`a₂` to a third side"): the quartet tree `a₁a₂|bc` is counted at exactly one cluster of every binary
+rooted species tree. It is counted where one of its cherries has its two individuals in two parts
+and the other cherry in the third; the cherry `{a₁, a₂}` never is, and the cherry `{b, c}` is at the
+clusters that separate the three species into three parts, of which there is exactly one. -/
 theorem card_dpAnchors_of_three (hm : Function.Surjective m) {H : Finset (Finset S)}
     (hH : IsBinaryHierarchy H) {q : QuartetTree R} (hq : #(q.taxa.image m) = 3)
     (hB : ∃ B ∈ q.val, #(B.image m) = 1) : #(dpAnchors m H q) = 1 := by
-  have hfilter : dpAnchors m H q =
-      H.filter fun U => #(q.taxa.image m ∩ U) = 2 ∧ lca H (q.taxa.image m ∩ U) = U :=
-    filter_congr fun U hU => dp_isAnchorOf_iff_of_three hm hH.1 hq hB hU
-  rw [hfilter]
-  exact dp_card_filter_lca hH hq
+  obtain ⟨P, hP, hP1⟩ := hB
+  obtain ⟨σ, hσ⟩ := card_eq_one.1 hP1
+  have hPσ : ∀ r ∈ P, m r = σ := fun r hr => mem_singleton.1 (hσ ▸ mem_image_of_mem m hr)
+  have hsd : q.taxa \ (q.taxa \ P) = P := Finset.sdiff_sdiff_eq_self (q.subset_taxa hP)
+  -- the clusters at which `q` is counted: those at which a cherry of `q` is split; the cherry `P`
+  -- of one species never is, and the other cherry is at the clusters separating the three species
+  have hfilter : dpAnchors m H q = H.filter fun U => Separates H U (q.taxa.image m) := by
+    refine filter_congr fun U _ => ?_
+    rw [isAnchorOf_iff, ← dp_isCherryAnchor_iff_separates hm hH.1 hq hP hPσ]
+    constructor
+    · rintro ⟨P', hP', h⟩
+      rw [q.eq_pair_of_mem hP, mem_insert, mem_singleton] at hP'
+      rcases hP' with rfl | rfl
+      · exact absurd h (dp_not_isCherryAnchor hm hH.1 fun x hx y hy =>
+          (hPσ x hx).trans (hPσ y hy).symm)
+      · rwa [hsd] at h
+    · intro h
+      exact ⟨q.taxa \ P, q.sdiff_mem hP, by rwa [hsd]⟩
+  -- exactly one cluster separates the three species
+  obtain ⟨U₀, hU₀, h₀⟩ := dp_exists_separates hH hq
+  rw [hfilter, card_eq_one]
+  refine ⟨U₀, eq_singleton_iff_unique_mem.2 ⟨mem_filter.2 ⟨hU₀, h₀⟩, fun U hU => ?_⟩⟩
+  obtain ⟨hU, h⟩ := mem_filter.1 hU
+  exact dp_separates_unique hH.1 hq hU hU₀ h h₀
 
 /-- The other resolutions of a quartet of three species, `a₁b|a₂c`, are never counted: the two
 individuals of one species would lie in two parts. -/

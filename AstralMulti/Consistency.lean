@@ -3,6 +3,7 @@ module
 public import AstralMulti.Recursion
 public import AstralMulti.External.Allman2011.Extend
 public import AstralMulti.External.Allman2011.FourTaxa
+public import AstralMulti.External.Allman2011.Quartets
 public import AstralMulti.External.Mirarab2014.Consistency
 
 /-!
@@ -122,9 +123,12 @@ theorem isMultiSample_iff (σ : SpeciesTree S) {m : R → S} (hm : Function.Surj
 /-- **The species tree's topology is the most probable on an important quartet**
 (`sec2.2:most-probable`, Section 2.2: "For all important quartets, since one individual is chosen
 per species, the unrooted species tree topology matches the most probable unrooted gene tree
-(Allman et al., 2011b)"). For a binary species tree and a quartet tree of individuals of four
-species displayed by the extended species tree, each alternative quartet tree is less probable in
-the gene trees. -/
+(Allman et al., 2011b)"). For a quartet tree displayed by the extended species tree, each
+alternative quartet tree is less probable in the gene trees. The paper states it for an important
+quartet and a binary species tree; the proof needs neither: the extended tree restricted to the four
+individuals has an internal edge of positive length, to which the four-taxon probabilities apply,
+after the marginalization to the four individuals (Lemma 5 of Allman et al., which the paper does not
+cite). -/
 theorem displayCF_lt_of_important {σ : SpeciesTree S} {m : R → S}
     (hm : Function.Surjective m) {q r : QuartetTree R}
     (hq : Displays (extend m (unroot σ.clusters)) q) (hr : r ∈ q.alternatives) :
@@ -163,7 +167,7 @@ theorem displayCF_lt_of_important {σ : SpeciesTree S} {m : R → S}
   rw [hytaxa, inter_univ] at hAy
   have hA2 : #A = 2 := QuartetTree.card_of_mem _ hAy
   have hq_eq : displayCF (σ.rootedDist m) unroot q = τ.unrootedDist id (treeOfClusters {A}) := by
-    rw [hcf, External.Mirarab2014.sum_displays_eq_restrict σe hQ4 hQne rfl hP,
+    rw [hcf, External.Allman2011.sum_displays_eq_restrict σe hQ4 hQne rfl hP,
       Astral.four_sum_displays hY τ _ hAy]
   -- the alternative `r`
   obtain ⟨Pr, Pr', hrv, -, -, -, -⟩ := r.exists_eq_pair
@@ -173,7 +177,7 @@ theorem displayCF_lt_of_important {σ : SpeciesTree S} {m : R → S}
   have hB2 : #(Pr.subtype (· ∈ Q)) = 2 := yr.card_of_mem hB
   have hr_eq : displayCF (σ.rootedDist m) unroot r =
       τ.unrootedDist id (treeOfClusters {Pr.subtype (· ∈ Q)}) := by
-    rw [hcf, External.Mirarab2014.sum_displays_eq_restrict σe hQ4 hQne hrQ hPr,
+    rw [hcf, External.Allman2011.sum_displays_eq_restrict σe hQ4 hQne hrQ hPr,
       Astral.four_sum_displays hY τ _ hB]
   -- the split of `r` is not that of `q`, since the extended tree displays only `q` on `Q`
   have hyrtaxa : yr.taxa = univ := by simp [yr, Astral.toSubtype]

@@ -18,6 +18,7 @@ import all AstralMulti.Examples
 import all AstralMulti.Extend
 import all AstralMulti.External.Allman2011.Extend
 import all AstralMulti.External.Allman2011.FourTaxa
+import all AstralMulti.External.Allman2011.Quartets
 import all AstralMulti.External.Mirarab2014.Consistency
 import all AstralMulti.External.Mirarab2014.Lemma1
 import all AstralMulti.External.SayyariMirarab2016.BranchLength
@@ -287,13 +288,13 @@ meta def externalResults : List (String × Name) :=
    ("Mirarab et al. 2014, Thm 2: SLLN", ``External.Mirarab2014.ae_tendsto_freq),
    ("Mirarab et al. 2014, Thm 2: a.s. to probability",
      ``External.Mirarab2014.tendsto_measure_of_ae_eventually),
-   ("Mirarab et al. 2014, Thm 2: four taxa", ``External.Mirarab2014.sum_displays_eq_restrict),
    ("Allman et al. 2011, extended tree", ``External.Allman2011.rootedDist_extend),
    ("Allman et al. 2011, extended tree, unrooted", ``External.Allman2011.unrootedDist_extend),
    ("Allman et al. 2011, four taxa, matching", ``External.Allman2011.four_unrootedDist_of_mem),
    ("Allman et al. 2011, four taxa, others", ``External.Allman2011.four_unrootedDist_of_ne),
    ("Allman et al. 2011, four taxa, length", ``External.Allman2011.unrootedLength_pos),
    ("Allman et al. 2011, Lemma 5", ``External.Allman2011.lemma5),
+   ("Allman et al. 2011, Lemma 5, quartets", ``External.Allman2011.sum_displays_eq_restrict),
    ("Sayyari, Mirarab 2016, ML length", ``External.SayyariMirarab2016.mlLength_spec)]
 
 /-- The numbered results of the paper, in the order of the paper. -/

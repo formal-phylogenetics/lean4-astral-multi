@@ -8,14 +8,12 @@ repository requires.
 
 ## The statements
 
-- `External.Mirarab2014.lemma1` (`Lemma1.lean`, Supplement, Lemma 1, for rooted binary trees): a
+- [`External.Mirarab2014.lemma1`](Lemma1.lean#L31) ([`Lemma1.lean`](Lemma1.lean), Supplement, Lemma 1, for rooted binary trees): a
   quartet tree is associated to the tripartitions of exactly two clusters of a binary rooted tree if
   the tree displays it, and of none otherwise.
-- `External.Mirarab2014.ae_tendsto_freq`, `tendsto_measure_of_ae_eventually`,
-  `sum_displays_eq_restrict` (`Consistency.lean`, steps of the proof of Theorem 2): the strong law
-  of large numbers for gene trees, the passage from almost sure eventual events to probabilities
-  tending to one, and the probability of a quartet tree through the species tree restricted to four
-  taxa.
+- [`External.Mirarab2014.ae_tendsto_freq`](Consistency.lean#L29), [`External.Mirarab2014.tendsto_measure_of_ae_eventually`](Consistency.lean#L37)
+  ([`Consistency.lean`](Consistency.lean), steps of the proof of Theorem 2): the strong law of large numbers for gene
+  trees, and the passage from almost sure eventual events to probabilities tending to one.
 
 ## How the paper uses them
 
@@ -26,7 +24,9 @@ to argue that ASTRAL is statistically consistent" (Theorem 2's argument).
 
 ## The proofs
 
-`lemma1` is `Phylogenetics.IsHierarchy.card_filter_isAnchorOf` of lean4-phylogenetics, the rooted
-form of lean4-astral's `Astral.lemma1`. The steps of Theorem 2 are the theorems
-`Astral.ae_tendsto_freq`, `Astral.tendsto_measure_of_ae_eventually` and
-`Astral.sum_displays_eq_restrict` of lean4-astral.
+`lemma1` is [`Phylogenetics.IsHierarchy.card_filter_isAnchorOf`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/Tree/AstralDP.lean#L427) of lean4-phylogenetics, the rooted
+form of lean4-astral's [`Astral.lemma1`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Tripartitions.lean#L167). The steps of Theorem 2 are the theorems
+[`Astral.ae_tendsto_freq`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L45) and [`Astral.tendsto_measure_of_ae_eventually`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L117) of lean4-astral. The other
+steps of that argument, the margins and the unique maximum, are made for the grouped weights of the
+quartet trees of individuals in [`AstralMulti/Consistency.lean`](../../Consistency.lean) (the margin argument of
+[`Astral.score_lt_of_margin`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L179) for arbitrary weights, there as a private lemma).
