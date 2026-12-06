@@ -494,14 +494,22 @@ Rhodes 2011b and lean4-astral Mirarab et al. 2014, which this formalization requ
 
 ### Open directions
 
-- Species trees with polytomies (E5), and misdelimited species: the quartet score of a wrong mapping
-  converges to its expectation, and the open part is which species tree maximizes that limit
-  (species delimitation is open per Mirarab, Nakhleh and Warnow 2021, catalogue question
-  `mirarab2021.4`).
+- Species trees with polytomies (E5): what ASTRAL-multi returns when the species tree is not binary.
+- Misdelimited species (catalogue question `astral-multi.3`): the quartet score of a wrong mapping
+  converges to its expectation, and the open part is which species tree maximizes that limit. In
+  that expectation, a label given to the individuals of two species acts as a hybrid leaf attached
+  to the tips of those two species, with inheritance probabilities their shares of the label's
+  individuals, and with the quartets that contain the label counted once for each of its
+  individuals. So the failures of ASTRAL under hybridization shown by Dinh and Baños (Mol. Biol.
+  Evol. 2025) carry over: lumping two species that are not sisters can make the limit wrong on the
+  relationships among the species that are delimited correctly. Species delimitation is open
+  (Mirarab, Nakhleh and Warnow 2021, catalogue question `mirarab2021.4`).
 - Terminal branch lengths when individuals are missing from some gene trees (E10): ASTRAL's estimator
   then weights genes by the number of individuals present; when which individuals a gene has does not
   depend on its gene tree, it is consistent by the law of large numbers, and its efficiency and the
   choice of weights are open.
 - Sample complexity of ASTRAL-multi under the multispecies coalescent, and the trade-off between
   individuals and genes that the paper studies empirically (catalogue question `astral-multi.1` asks
-  why more individuals helped little; `hill2022.1` asks for the bounds under duplication and loss).
+  why more individuals helped little; Roch (Biocomputing 2013) asks to extend the analysis of
+  multilocus methods to many alleles per population, `roch2012.3`; `hill2022.1` asks for the bounds
+  under duplication and loss).
