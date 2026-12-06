@@ -1,0 +1,3 @@
+# Differences between the routes of the formal proofs and the paper's proofs, each with its reason.
+# Format: label<TAB>±other<TAB>reason. See the report, docs/AstralMulti/REPORT.md. The routes of the paper are in
+# docs/AstralMulti/paper_routes.tsv. A row with the label `*` records a result used without citation throughout.

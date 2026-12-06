@@ -1,0 +1,51 @@
+# The routes of the proofs of ASTRAL-multi (Rabiee, Sayyari, Mirarab, Molecular Phylogenetics and Evolution 130 (2019)
+# 286-296), and of the results of other works that they cite: which results each proof uses.
+# Columns: label, environment, the paper proves it (1/0), results used.
+# The paper has no TeX source: the rows are written by hand, from the published text. Every label is assigned here and
+# appears in the docstrings of the Lean results: secN.M: marks a claim of Section N.M, fig1: of Fig. 1; the labels of
+# other repositories carry their ids (astral: lean4-astral, allman2011: lean4-allman2011).
+def:ext	definition	0
+eq:2	definition	0
+def:trivial	definition	0
+def:important	definition	0
+sec2.1:quartet-count	claim	0
+sec2.1:w	claim	0
+sec2.2:important	claim	1
+sec2.2:trivial3	claim	1
+sec2.2:trivial22	claim	1
+sec2.2:unresolved	claim	1
+sec2.2:trivial	claim	1	sec2.2:trivial3,sec2.2:trivial22,sec2.2:unresolved
+sec2.2:inconsequential	claim	1	sec2.2:trivial
+sec2.2:allman-ext	claim	0	allman2011:cor:intra
+sec2.2:most-probable	claim	1	allman2011:cor:intra,allman2011:prop:4taxa
+sec2.2:consistency	claim	1	allman2011:cor:intra,sec2.2:most-probable,sec2.2:inconsequential,astral:thm2
+sec2.3:dp	claim	1
+sec2.3:count-rule	claim	0
+sec2.3:sides	claim	1
+sec2.3:extended	claim	1	sec2.3:sides
+sec2.3:important-twice	claim	1	astral:supp:lemma1
+sec2.3:le2-never	claim	1	sec2.3:sides
+sec2.3:three-once	claim	1	sec2.3:sides
+sec2.3:does-not-matter	claim	1
+sec2.3:optimizes	claim	1	sec2.3:dp,sec2.3:extended,sec2.3:important-twice,sec2.3:le2-never,sec2.3:three-once,sec2.3:does-not-matter
+sec2.3:not-score	claim	1	sec2.3:le2-never,sec2.3:three-once
+sec2.4:subsample	claim	0
+sec2.4:constraint	claim	0
+sec2.4:rounds	claim	0
+sec2.5:terminal-internal	claim	0
+sec2.5:count	claim	0
+sec2.5:d-times	claim	0
+sec2.5:ml	claim	0	sayyari2016:thm:ml
+sec1:monophyly	claim	0
+sec3.4:fn-nrf	claim	0
+sec3.4:semi-terminal	claim	0
+fig1:examples	claim	0
+fig1:drawn	claim	0
+fig1:around	claim	0
+# Results of other works, proved in their repositories or in AstralMulti/External/.
+astral:supp:lemma1	lemma	0
+astral:thm2	theorem	0
+allman2011:cor:intra	corollary	0
+allman2011:prop:4taxa	proposition	0
+allman2011:lem:margin	lemma	0
+sayyari2016:thm:ml	theorem	0
