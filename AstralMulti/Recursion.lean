@@ -468,8 +468,8 @@ private theorem dp_isMultiTraceback_spec (hm : Function.Surjective m) {w : Quart
     intro hC
     obtain ⟨hsplit, hval⟩ := mem_filter.1 hA
     obtain ⟨hA𝒞, -, hAC, hcompl⟩ := mem_filter.1 hsplit
-    have hAc := h𝒞 A hA𝒞
-    have hBc := h𝒞 _ hcompl
+    -- each species lies in one part of the tripartition scored at `C`
+    obtain ⟨hAc, hBc, -⟩ := isSpeciesClosed_parts m h𝒞 hC hsplit
     obtain ⟨HS₁, hHS₁, rfl, hv₁⟩ := ih₁ hAc
     obtain ⟨HS₂, hHS₂, rfl, hv₂⟩ := ih₂ hBc
     have hlA := (isSpeciesClosed_iff_lift_image m).1 hAc
@@ -1172,15 +1172,29 @@ theorem dp_optimal (hm : Function.Surjective m) {k : ℕ} (L : Fin k → Finset 
         rwa [← lift_compl, compl_compl] at this
     · intro T' hT' hsub
       obtain ⟨HS', hHS', h𝒞'', rfl⟩ := hroot hT' hsub
-      have hle := dpWeight_le_multiValue m hm (w := geneWeight L 𝒯) hHS' h𝒞''
-      rw [hval] at hle
-      have hle' : dpWeight (geneWeight L 𝒯) m HS' ≤ dpWeight (geneWeight L 𝒯) m HS := by
+      -- the rooted species trees that the recursion ranges over
+      let p : Finset (Finset S) → Prop := fun H =>
+        IsBinaryHierarchy H ∧ (H.erase univ).image (lift m) ⊆ 𝒞
+      -- the recursion's objective counts the important quartets twice, the trivial quartets of
+      -- three species once and the others never: it differs from twice the quartet score by a
+      -- quantity that does not depend on the species tree
+      have hconst : ∀ H, p H → 2 * (quartetScore m L 𝒯 (unroot H) : ℝ) =
+          dpWeight (geneWeight L 𝒯) m H +
+            (2 * trivialScore m L 𝒯 (unroot HS) - threeWeight m (geneWeight L 𝒯)) := by
+        intro H hH
+        rw [two_mul_quartetScore m hm L 𝒯 h𝒯 hH.1,
+          trivialScore_eq m L 𝒯 (T := unroot H) (T' := unroot HS) ⟨H, hH.1.1, rfl⟩
+            ⟨HS, hHS.1, rfl⟩]
+        ring
+      -- the tree that backtracking returns maximizes the recursion's objective
+      have hmax : ∀ H, p H → dpWeight (geneWeight L 𝒯) m H ≤ dpWeight (geneWeight L 𝒯) m HS := by
+        intro H hH
+        have hle := dpWeight_le_multiValue m hm (w := geneWeight L 𝒯) hH.1 hH.2
+        rw [hval] at hle
         exact_mod_cast hle
-      have h1 := two_mul_quartetScore m hm L 𝒯 h𝒯 hHS'
-      have h2 := two_mul_quartetScore m hm L 𝒯 h𝒯 hHS
-      have h3 := trivialScore_eq m L 𝒯 (T := unroot HS') (T' := unroot HS) ⟨HS', hHS'.1, rfl⟩
-        ⟨HS, hHS.1, rfl⟩
-      rw [h3] at h1
+      -- so it maximizes the quartet score: the trivial quartets do not matter
+      have h := (isMax_iff_of_sub_const p (fun H => 2 * (quartetScore m L 𝒯 (unroot H) : ℝ))
+        (fun H => dpWeight (geneWeight L 𝒯) m H) _ hconst ⟨hHS, h𝒞'⟩).2 hmax HS' ⟨hHS', h𝒞''⟩
       have : (quartetScore m L 𝒯 (unroot HS') : ℝ) ≤ quartetScore m L 𝒯 (unroot HS) := by
         linarith
       exact_mod_cast this
@@ -1212,7 +1226,7 @@ theorem dp_value (hm : Function.Surjective m) {k : ℕ} (L : Fin k → Finset R)
   have := two_mul_quartetScore m hm L 𝒯 h𝒯 hHS
   exact congrArg _ (by linarith)
 
-/-- **The value of the recursion differs from twice the score** (`sec2.3:not-score`, Section 2.3).
+/-- **The value of the recursion differs from twice the score** (`sec2.3:not-score:example`, Section 2.3).
 On three species, one of them with two individuals, and one gene tree `a₁a₂|bc`, the only quartet is
 trivial and agrees with the output, so the quartet score is `1`, while the recursion counts it once:
 its value is `1`, not `2` (the single-individual relation between the two, Mirarab et al. 2014,

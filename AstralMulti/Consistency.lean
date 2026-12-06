@@ -312,8 +312,7 @@ private theorem speciesWeight_lt {m : R → S} (hm : Function.Surjective m) {p p
   refine hf q (φ q) h4 he (QuartetTree.mem_alternatives.2 ⟨mem_treesOn.1 (hφt q hq), fun h => ?_⟩)
   exact hne (Subtype.ext (by rw [← hφ q hq, h, he]))
 
-/-- **The quartet trees on four species of the species tree are the most probable**
-(`sec2.2:most-probable`, Section 2.2). Summed over the quartet trees of individuals of four species
+/-- **The quartet trees on four species of the species tree are the most probable**, summed over the quartet trees of individuals of four species
 mapping to it, the probability of a quartet tree that the species tree displays exceeds that of each
 alternative, by `displayCF_lt_of_important` on each set of four individuals. -/
 private theorem speciesWeight_displayCF_lt {σ : SpeciesTree S} (hσ : σ.IsBinary) {m : R → S}

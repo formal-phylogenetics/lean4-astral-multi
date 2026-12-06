@@ -374,10 +374,59 @@ theorem topologyOn_extend_eq_of_card_image_le {Q : Finset R} (hQ : #Q = 4)
     (hm : #(Q.image m) ≤ 3) {T T' : Finset (Finset S)} (hT : IsUnrootedTree T)
     (hT' : IsUnrootedTree T') :
     topologyOn (extend m T) Q = topologyOn (extend m T') Q := by
-  unfold topologyOn
-  refine filter_congr fun q hq => ?_
-  rw [qs_displays_extend_iff m hT hm (mem_treesOn.1 hq),
-    qs_displays_extend_iff m hT' hm (mem_treesOn.1 hq)]
+  -- three or four individuals of one species: unresolved in every extended tree
+  by_cases h3 : ∃ s, 3 ≤ #(Q.filter fun r => m r = s)
+  · obtain ⟨s, hs⟩ := h3
+    rw [topologyOn_extend_of_three_le m hQ hs T, topologyOn_extend_of_three_le m hQ hs T']
+  push Not at h3
+  -- otherwise two individuals `a, b` of one species, and two others `c, d` of other species
+  obtain ⟨a, ha, b, hb, hab, hmab⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to
+    (t := Q.image m) (by omega) (fun r hr => mem_image_of_mem m hr)
+  have hsub : ({a, b} : Finset R) ⊆ Q := by
+    intro r hr
+    rcases mem_insert.1 hr with rfl | hr
+    · exact ha
+    · rw [mem_singleton.1 hr]; exact hb
+  have hcard : #(Q \ {a, b}) = 2 := by
+    rw [card_sdiff_of_subset hsub, hQ, card_pair hab]
+  obtain ⟨c, d, hcd, hcdQ⟩ := card_eq_two.1 hcard
+  have hc : c ∈ Q \ {a, b} := by rw [hcdQ]; simp
+  have hd : d ∈ Q \ {a, b} := by rw [hcdQ]; simp
+  have hQeq : Q = {a, b, c, d} := by
+    rw [← union_sdiff_of_subset hsub, hcdQ]
+    ext r
+    simp only [mem_union, mem_insert, mem_singleton]
+    tauto
+  have h4 : #({a, b, c, d} : Finset R) = 4 := hQeq ▸ hQ
+  -- the other two are not of the species of `a` and `b`
+  have hnot : ∀ e ∈ Q \ {a, b}, m e ≠ m a := by
+    intro e he hme
+    have hsub3 : ({a, b, e} : Finset R) ⊆ Q.filter fun r => m r = m a := by
+      intro r hr
+      simp only [mem_insert, mem_singleton] at hr
+      rcases hr with rfl | rfl | rfl
+      · exact mem_filter.2 ⟨ha, rfl⟩
+      · exact mem_filter.2 ⟨hb, hmab.symm⟩
+      · exact mem_filter.2 ⟨(mem_sdiff.1 he).1, hme⟩
+    have heab : e ∉ ({a, b} : Finset R) := (mem_sdiff.1 he).2
+    have h3' : #({a, b, e} : Finset R) = 3 := by
+      rw [card_insert_of_notMem, card_pair]
+      · intro h; exact heab (by rw [h]; simp)
+      · simp only [mem_insert, mem_singleton, not_or]
+        exact ⟨hab, fun h => heab (by rw [← h]; simp)⟩
+    have := card_le_card hsub3
+    have := h3 (m a)
+    omega
+  have hca := hnot c hc
+  have hda := hnot d hd
+  rw [hQeq]
+  by_cases hmcd : m c = m d
+  · -- two individuals of each of two species
+    rw [topologyOn_extend_of_two_two m h4 hmab hmcd (fun h => hca h.symm) hT,
+      topologyOn_extend_of_two_two m h4 hmab hmcd (fun h => hca h.symm) hT']
+  · -- two individuals of one species and two of two others
+    rw [topologyOn_extend_of_three m h4 hmab hca hda hmcd hT,
+      topologyOn_extend_of_three m h4 hmab hca hda hmcd hT']
 
 /-- **All other quartets are trivial** (`sec2.2:trivial`, Section 2.2: "All other quartets (i.e., those
 that include at least one species with multiple individuals) are trivial"). -/
@@ -391,8 +440,8 @@ theorem isTrivial_of_card_image_le {Q : Finset R} (hQ : #Q = 4) (hm : #(Q.image 
         (qs_isUnrootedTree hT)
   · exact Or.inl fun T hT he => h ⟨T, hT, he⟩
 
-/-- **Important quartets are exactly those of four species** (`sec2.2:important`, `sec2.2:trivial`,
-Section 2.2). -/
+/-- **Important quartets are exactly those of four species** (`sec2.2:classification`, Section
+2.2: a quartet "is important if `|m(Q)| = 4`" and "All other quartets … are trivial"). -/
 theorem isImportant_iff {Q : Finset R} (hQ : #Q = 4) : IsImportant m Q ↔ #(Q.image m) = 4 := by
   refine ⟨fun h => ?_, isImportant_of_card_image m hQ⟩
   by_contra hne
@@ -403,8 +452,8 @@ theorem isImportant_iff {Q : Finset R} (hQ : #Q = 4) : IsImportant m Q ↔ #(Q.i
   exact h₂ ((topologyOn_extend_eq_of_card_image_le m hQ hm (qs_isUnrootedTree hT₂)
     (qs_isUnrootedTree hT₁)).trans h₁)
 
-/-- **Trivial quartets are exactly those of at most three species** (`sec2.2:trivial`,
-`sec2.2:important`, Section 2.2). -/
+/-- **Trivial quartets are exactly those of at most three species** (`sec2.2:classification`,
+Section 2.2). -/
 theorem isTrivial_iff {Q : Finset R} (hQ : #Q = 4) : IsTrivial m Q ↔ #(Q.image m) ≤ 3 := by
   refine ⟨fun h => ?_, isTrivial_of_card_image_le m hQ⟩
   by_contra hne

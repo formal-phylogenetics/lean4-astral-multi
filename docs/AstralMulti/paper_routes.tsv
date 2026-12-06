@@ -15,10 +15,12 @@ sec2.2:trivial3	claim	1
 sec2.2:trivial22	claim	1
 sec2.2:unresolved	claim	1
 sec2.2:trivial	claim	1	sec2.2:trivial3,sec2.2:trivial22,sec2.2:unresolved
+# Important and trivial quartets together: the two claims, which the formalization states as two equivalences.
+sec2.2:classification	claim	1	sec2.2:important,sec2.2:trivial
 sec2.2:inconsequential	claim	1	sec2.2:trivial
 sec2.2:allman-ext	claim	0	allman2011:cor:intra
 sec2.2:most-probable	claim	1	allman2011:cor:intra,allman2011:prop:4taxa
-sec2.2:consistency	claim	1	allman2011:cor:intra,sec2.2:most-probable,sec2.2:inconsequential,astral:thm2
+sec2.2:consistency	claim	1	sec2.2:allman-ext,sec2.2:most-probable,sec2.2:inconsequential,astral:thm2
 sec2.3:dp	claim	1
 sec2.3:count-rule	claim	0
 sec2.3:sides	claim	1
@@ -28,7 +30,9 @@ sec2.3:le2-never	claim	1	sec2.3:sides
 sec2.3:three-once	claim	1	sec2.3:sides
 sec2.3:does-not-matter	claim	1
 sec2.3:optimizes	claim	1	sec2.3:dp,sec2.3:extended,sec2.3:important-twice,sec2.3:le2-never,sec2.3:three-once,sec2.3:does-not-matter
-sec2.3:not-score	claim	1	sec2.3:le2-never,sec2.3:three-once
+sec2.3:not-score	claim	1	sec2.3:extended,sec2.3:important-twice,sec2.3:le2-never,sec2.3:three-once
+# The formalization's instance of a value that is not twice the score; the paper gives none.
+sec2.3:not-score:example	claim	0
 sec2.4:subsample	claim	0
 sec2.4:constraint	claim	0
 sec2.4:rounds	claim	0
