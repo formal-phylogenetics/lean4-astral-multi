@@ -52,7 +52,8 @@ def extend (m : R → S) (T : Finset (Finset S)) : Finset (Finset R) :=
     univ.image (fun r => ({r} : Finset R)ᶜ)).filter fun A => A.Nonempty ∧ A ≠ univ
 
 /-- `t` is an unrooted tree on the leaf set `L ⊆ R`: its sides are subsets of `L`, and they are the
-sides of the splits of an unrooted tree on `L`. -/
+sides of the splits of an unrooted tree on `L`. The leaf set is then nonempty, since a tree has a
+leaf: a gene with no individuals has no gene tree. -/
 def IsTreeOn (L : Finset R) (t : Finset (Finset R)) : Prop :=
   (∀ A ∈ t, A ⊆ L) ∧ IsUnrootedTree (t.image fun A => A.subtype (· ∈ L))
 
