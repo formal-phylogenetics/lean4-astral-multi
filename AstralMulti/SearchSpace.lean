@@ -89,6 +89,7 @@ private theorem ss_isSplitFamily_preimage {Y : Type*} [Fintype Y] [DecidableEq Y
 
 variable (m : R → S)
 
+omit [Fintype R] in
 /-- **The induced trees are trees on the species** (`sec2.4:subsample`, Section 2.4: the singly
 labeled trees, and their greedy consensus, "will be labeled by `S`"). For a gene tree on the
 individuals `L` and a choice `c` of one individual of each species in `L`, the induced tree renamed
@@ -199,12 +200,14 @@ theorem extendedSearchSpace_spec (hm : Function.Surjective m) {l : ℕ}
     exact hmem.2 ⟨⟨j, lift_mem_extend hm hB ((h𝒮 j).nonempty_of_mem hB) hBu⟩,
       isSpeciesClosed_lift m B⟩
 
+omit [DecidableEq R] in
 /-- **One round for one individual per species** (`sec2.4:rounds`, Section 2.4: the default "starts
 with 1 rounds if all species have a single species", meaning a single individual). -/
 theorem defaultRounds_of_le_one (h : ∀ s, #(lift m {s}) ≤ 1) : defaultRounds m = 1 := by
   unfold defaultRounds maxIndividuals
   rw [Nat.clog_of_right_le_one (Finset.sup_le fun s _ => h s)]
 
+omit [DecidableEq R] in
 /-- **The default number of rounds for 5, 10, 20 and 40 individuals** (`sec2.4:rounds`, Section 2.4:
 "if the maximum number of individuals per species is 5, 10, 20, or 40, the number of rounds is set to
 4, 5, 6, or 7, respectively"). -/
@@ -214,6 +217,7 @@ theorem defaultRounds_examples :
   unfold defaultRounds
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_⟩ <;> rw [h] <;> decide
 
+omit [DecidableEq R] in
 /-- The number of rounds grows logarithmically: `r - 1` is the least `e` with
 `max |m⁻¹(i)| ≤ 2^e`. -/
 theorem defaultRounds_spec (e : ℕ) : maxIndividuals m ≤ 2 ^ e ↔ defaultRounds m ≤ 1 + e := by

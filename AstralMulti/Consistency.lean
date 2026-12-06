@@ -125,8 +125,8 @@ per species, the unrooted species tree topology matches the most probable unroot
 (Allman et al., 2011b)"). For a binary species tree and a quartet tree of individuals of four
 species displayed by the extended species tree, each alternative quartet tree is less probable in
 the gene trees. -/
-theorem displayCF_lt_of_important {σ : SpeciesTree S} (hσ : σ.IsBinary) {m : R → S}
-    (hm : Function.Surjective m) {q r : QuartetTree R} (h4 : #(q.taxa.image m) = 4)
+theorem displayCF_lt_of_important {σ : SpeciesTree S} {m : R → S}
+    (hm : Function.Surjective m) {q r : QuartetTree R}
     (hq : Displays (extend m (unroot σ.clusters)) q) (hr : r ∈ q.alternatives) :
     displayCF (σ.rootedDist m) unroot r < displayCF (σ.rootedDist m) unroot q := by
   set σe := σ.extend m hm with hσe
@@ -320,7 +320,7 @@ private theorem speciesWeight_displayCF_lt {σ : SpeciesTree S} (hσ : σ.IsBina
     (hp' : p' ∈ p.alternatives) :
     speciesWeight m (displayCF (σ.rootedDist m) unroot) p' <
       speciesWeight m (displayCF (σ.rootedDist m) unroot) p := by
-  refine speciesWeight_lt hm hp' fun q r h4 he hr => displayCF_lt_of_important hσ hm h4 ?_ hr
+  refine speciesWeight_lt hm hp' fun q r h4 he hr => displayCF_lt_of_important hm ?_ hr
   rw [displays_extend_iff h4]
   have : (⟨speciesQuartet m q, isQuartetTree_speciesQuartet h4⟩ : QuartetTree S) = p :=
     Subtype.ext he

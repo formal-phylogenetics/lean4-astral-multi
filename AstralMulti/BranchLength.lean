@@ -167,7 +167,7 @@ split the species into `{s}`, `A`, `B`. For a set `Q` of two individuals of `s`,
 `B`, the extended tree has the side `m⁻¹(s)`, which splits `Q` into its two individuals of `s` and
 the other two, and every side of the extended tree that splits `Q` that way is `m⁻¹(s)` or its
 complement. -/
-theorem around_semiTerminal {T : Finset (Finset S)} (hT : IsUnrootedTree T) {s : S}
+theorem around_semiTerminal {T : Finset (Finset S)} {s : S}
     {A B : Finset S} (hP : IsVertexPartition T {{s}, A, B}) {Q : Finset R}
     (hQ : Q ∈ aroundQuartets (lift m {s}) (lift m A) (lift m B)) :
     lift m {s} ∈ extend m T ∧
@@ -542,7 +542,7 @@ theorem mlLength_eq {k : ℕ} (q : Fin k → ℝ) (h13 : 1 / 3 ≤ (∑ i, q i) 
 /-- **The formula needs `z ≥ 1/3`** (`sec2.5:ml`, Section 2.5): below `1/3` the formula
 `-ln (3/2)(1 - z)` is a negative length, and the maximum-likelihood length is `0` (Sayyari and
 Mirarab 2016). -/
-theorem neg_log_lt_zero_of_lt {z : ℝ} (hz0 : 0 ≤ z) (hz : z < 1 / 3) :
+theorem neg_log_lt_zero_of_lt {z : ℝ} (hz : z < 1 / 3) :
     -log (3 / 2 * (1 - z)) < 0 ∧ External.SayyariMirarab2016.mlLength z = 0 := by
   refine ⟨neg_lt_zero.2 (log_pos (by linarith)), ?_⟩
   unfold External.SayyariMirarab2016.mlLength

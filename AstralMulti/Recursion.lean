@@ -66,10 +66,12 @@ decreasing_by
   · exact card_lt_of_mem_astralSplits A.2
   · exact card_sdiff_lt_of_mem_astralSplits A.2
 
+omit [Fintype S] in
 theorem multiValue_of_card_image_eq_one (w : QuartetTree R → ℝ) (m : R → S)
     (𝒞 : Finset (Finset R)) {C : Finset R} (h : #(C.image m) = 1) : multiValue w m 𝒞 C = 0 := by
   rw [multiValue, ite_eq_left h]
 
+omit [Fintype S] in
 theorem multiValue_of_card_image_ne_one (w : QuartetTree R → ℝ) (m : R → S)
     (𝒞 : Finset (Finset R)) {C : Finset R} (h : #(C.image m) ≠ 1) :
     multiValue w m 𝒞 C = (astralSplits 𝒞 C).sup fun A =>
@@ -154,6 +156,7 @@ private theorem dp_exists_perm_iff (P : Fin 3 → Fin 3 → Fin 3 → Prop) :
       exact ⟨σ, by rwa [h0, h1, h2]⟩
     rintro (h | h | h | h | h | h) <;> exact key _ _ _ (by decide) (by decide) (by decide) h
 
+omit [Fintype R] in
 /-- **The counting rule** (`sec2.3:count-rule`, Section 2.3: "A gene tree quartet topology `ab/cd` is
 counted by the `w(X|Y|Z)` function if there exists a permutation of `(X, Y, Z)` denoted as
 `(U₁, U₂, U₃)` so that `a ∈ U₁, b ∈ U₂` and `c, d ∈ U₃` or `c ∈ U₁, d ∈ U₂` and `a, b ∈ U₃`"). -/
@@ -989,6 +992,7 @@ private theorem dp_isAnchorOf_iff_of_three (hm : Function.Surjective m) {H : Fin
 end Anchors
 
 
+omit [Fintype S] in
 /-- The total weight is the sum over the quartet trees of their weights, each counted once for
 each cluster at which the dynamic program counts it. -/
 theorem dpWeight_eq_sum (w : QuartetTree R → ℝ) (H : Finset (Finset S)) :
@@ -1293,7 +1297,7 @@ theorem exists_dp_value_ne :
   have hext : topologyOn (extend m₀ T) univ = {quartetTree 0 1 2 3 h4} := by
     rw [← huniv]
     exact topologyOn_extend_of_three m₀ h4 (by rw [hm₀]; decide) (by rw [hm₀]; decide)
-      (by rw [hm₀]; decide) (by rw [hm₀]; decide) (hTu hT)
+      (by rw [hm₀]; decide) (hTu hT)
   have hgene : topologyOn (unroot G) univ = {quartetTree 0 1 2 3 h4} := by
     ext q
     rw [topologyOn, mem_filter, mem_treesOn, mem_singleton]

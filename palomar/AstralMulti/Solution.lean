@@ -97,7 +97,7 @@ theorem mlLength_isMax {z : ℝ} (h13 : 1 / 3 ≤ z) (h1 : z < 1) :
         (logLik z d = logLik z (-log (3 / 2 * (1 - z))) → d = -log (3 / 2 * (1 - z))) := by
   have h := External.SayyariMirarab2016.mlLength_spec (z := z) (by linarith) h1
   have hml : External.SayyariMirarab2016.mlLength z = -log (3 / 2 * (1 - z)) := by
-    rw [External.SayyariMirarab2016.mlLength, if_pos h13]
+    rw [External.SayyariMirarab2016.mlLength, ite_eq_left h13]
   rw [hml] at h
   refine ⟨h.1, fun d hd => ?_⟩
   simp only [logLik_eq]

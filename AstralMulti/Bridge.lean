@@ -88,6 +88,7 @@ theorem isBinaryTree_iff (T : Finset (Finset X)) : IsBinaryTree T ↔ Phylogenet
 omit [Fintype X] in
 theorem quartetTree_eq : QuartetTree X = Phylogenetics.QuartetTree X := rfl
 
+omit [Fintype X] in
 theorem displays_iff (T : Finset (Finset X)) (s : QuartetTree X) :
     Displays T s ↔ Phylogenetics.Displays T s := Iff.rfl
 
@@ -121,27 +122,35 @@ theorem nrfDistance_eq (T T' : Finset (Finset X)) :
 
 variable {S : Type*} [Fintype S] [DecidableEq S] {R : Type*} [Fintype R] [DecidableEq R]
 
+omit [Fintype S] [DecidableEq R] in
 theorem lift_eq (m : R → S) (A : Finset S) : lift m A = AstralMulti.lift m A := rfl
 
+omit [Fintype S] [DecidableEq S] [Fintype R] [DecidableEq R] in
 theorem isSpeciesClosed_iff (m : R → S) (A : Finset R) :
     IsSpeciesClosed m A ↔ AstralMulti.IsSpeciesClosed m A := Iff.rfl
 
+omit [Fintype S] in
 theorem extend_eq (m : R → S) (T : Finset (Finset S)) : extend m T = AstralMulti.extend m T := rfl
 
+omit [Fintype S] [Fintype R] [DecidableEq R] in
 theorem collapse_eq (m : R → S) (U : Finset (Finset R)) :
     collapse m U = AstralMulti.collapse m U := rfl
 
+omit [Fintype R] in
 theorem isTreeOn_iff (L : Finset R) (t : Finset (Finset R)) :
     IsTreeOn L t ↔ AstralMulti.IsTreeOn L t := Iff.rfl
 
+omit [Fintype S] in
 theorem quartetScore_eq (m : R → S) {k : ℕ} (L : Fin k → Finset R)
     (𝒯 : Fin k → Finset (Finset R)) (T : Finset (Finset S)) :
     quartetScore m L 𝒯 T = AstralMulti.quartetScore m L 𝒯 T := rfl
 
+omit [Fintype S] in
 theorem trivialScore_eq (m : R → S) {k : ℕ} (L : Fin k → Finset R)
     (𝒯 : Fin k → Finset (Finset R)) (T : Finset (Finset S)) :
     trivialScore m L 𝒯 T = AstralMulti.trivialScore m L 𝒯 T := rfl
 
+omit [Fintype R] in
 theorem geneWeight_eq {k : ℕ} (L : Fin k → Finset R) (𝒯 : Fin k → Finset (Finset R)) :
     geneWeight L 𝒯 = AstralMulti.geneWeight L 𝒯 := rfl
 
@@ -157,8 +166,8 @@ theorem multiValue_eq (w : QuartetTree R → ℝ) (m : R → S) (𝒞 : Finset (
   induction h : #C using Nat.strong_induction_on generalizing C with
   | _ n ih =>
     by_cases h1 : #(C.image m) = 1
-    · rw [multiValue, if_pos h1, AstralMulti.multiValue_of_card_image_eq_one w m 𝒞 h1]
-    · rw [multiValue, if_neg h1, AstralMulti.multiValue_of_card_image_ne_one w m 𝒞 h1,
+    · rw [multiValue, ite_eq_left h1, AstralMulti.multiValue_of_card_image_eq_one w m 𝒞 h1]
+    · rw [multiValue, ite_eq_right h1, AstralMulti.multiValue_of_card_image_ne_one w m 𝒞 h1,
         ← Finset.sup_attach (Phylogenetics.astralSplits 𝒞 C) (fun A =>
           AstralMulti.multiValue w m 𝒞 A + AstralMulti.multiValue w m 𝒞 (C \ A) +
             ((Phylogenetics.tripartitionWeight w A (C \ A) Cᶜ : ℝ) : WithBot ℝ))]
@@ -193,9 +202,11 @@ theorem isMultiOutput_iff (w : QuartetTree R → ℝ) (m : R → S) (𝒞 : Fins
   unfold IsMultiOutput AstralMulti.IsMultiOutput
   exact exists_congr fun H => and_congr_left fun _ => isMultiTraceback_iff _ _ _ _ _
 
+omit [Fintype S] in
 theorem dpAnchors_eq (m : R → S) (H : Finset (Finset S)) (q : QuartetTree R) :
     dpAnchors m H q = AstralMulti.dpAnchors m H q := rfl
 
+omit [Fintype S] in
 theorem threeWeight_eq (m : R → S) (w : QuartetTree R → ℝ) :
     threeWeight m w = AstralMulti.threeWeight m w := rfl
 
@@ -211,8 +222,10 @@ theorem isMultiSample_iff (σ : SpeciesTree S) (m : R → S) {Ω : Type*} [Measu
 theorem geneTrees_eq {Ω : Type*} (G : ℕ → Ω → Finset (Finset R)) (k : ℕ) (ω : Ω) :
     geneTrees G k ω = AstralMulti.geneTrees G k ω := rfl
 
+omit [DecidableEq R] in
 theorem allLeaves_eq (k : ℕ) : allLeaves R k = AstralMulti.allLeaves R k := rfl
 
+omit [Fintype S] [DecidableEq S] in
 theorem allSpeciesClosed_eq (m : R → S) :
     allSpeciesClosed m = AstralMulti.allSpeciesClosed m := rfl
 
@@ -222,13 +235,16 @@ theorem aroundQuartets_eq (D X Y : Finset R) :
 theorem quadQuartets_eq (D X Y : Finset R) (i : R) :
     quadQuartets D X Y i = AstralMulti.quadQuartets D X Y i := rfl
 
+omit [DecidableEq R] in
 theorem maxIndividuals_eq (m : R → S) : maxIndividuals m = AstralMulti.maxIndividuals m := rfl
 
+omit [DecidableEq R] in
 theorem defaultRounds_eq (m : R → S) : defaultRounds m = AstralMulti.defaultRounds m := rfl
 
 theorem treeScore_eq {k : ℕ} (L : Fin k → Finset R) (𝒯 : Fin k → Finset (Finset R))
     (U : Finset (Finset R)) : treeScore L 𝒯 U = AstralMulti.treeScore L 𝒯 U := rfl
 
+omit [Fintype S] in
 theorem isConstrained_iff (m : R → S) (U : Finset (Finset R)) :
     IsConstrained m U ↔ AstralMulti.IsConstrained m U := Iff.rfl
 

@@ -134,15 +134,18 @@ theorem isSpeciesClosed_iff_lift_image {A : Finset R} :
 
 variable {m}
 
+omit [Fintype S] [DecidableEq S] in
 theorem IsSpeciesClosed.compl {A : Finset R} (h : IsSpeciesClosed m A) : IsSpeciesClosed m Aᶜ := by
   intro r r' he hr
   exact mem_compl.2 fun hr' => mem_compl.1 hr (h r' r he.symm hr')
 
+omit [Fintype S] [DecidableEq S] [Fintype R] in
 theorem IsSpeciesClosed.inter {A B : Finset R} (hA : IsSpeciesClosed m A)
     (hB : IsSpeciesClosed m B) : IsSpeciesClosed m (A ∩ B) := by
   intro r r' he hr
   exact mem_inter.2 ⟨hA r r' he (mem_inter.1 hr).1, hB r r' he (mem_inter.1 hr).2⟩
 
+omit [Fintype S] [DecidableEq S] [Fintype R] in
 theorem IsSpeciesClosed.union {A B : Finset R} (hA : IsSpeciesClosed m A)
     (hB : IsSpeciesClosed m B) : IsSpeciesClosed m (A ∪ B) := by
   intro r r' he hr
@@ -150,6 +153,7 @@ theorem IsSpeciesClosed.union {A B : Finset R} (hA : IsSpeciesClosed m A)
   · exact mem_union_left _ (hA r r' he hr)
   · exact mem_union_right _ (hB r r' he hr)
 
+omit [Fintype S] [DecidableEq S] [Fintype R] in
 theorem IsSpeciesClosed.sdiff {A B : Finset R} (hA : IsSpeciesClosed m A)
     (hB : IsSpeciesClosed m B) : IsSpeciesClosed m (A \ B) := by
   intro r r' he hr
@@ -171,6 +175,7 @@ theorem IsSpeciesClosed.lift_singleton_subset_or_disjoint {A : Finset R} (h : Is
 
 variable (m)
 
+omit [Fintype S] in
 theorem mem_extend {T : Finset (Finset S)} {A : Finset R} :
     A ∈ extend m T ↔ (A.Nonempty ∧ A ≠ univ) ∧
       ((∃ B ∈ T, lift m B = A) ∨ ∃ r, A = {r} ∨ A = {r}ᶜ) := by
@@ -308,6 +313,7 @@ theorem collapse_extend (hm : Function.Surjective m) {T : Finset (Finset S)}
 
 /-! ### Quartets of four species -/
 
+omit [Fintype S] [Fintype R] in
 /-- The image of a quartet tree of individuals of four species is a quartet tree on the species. -/
 theorem isQuartetTree_speciesQuartet {q : QuartetTree R} (h : #(q.taxa.image m) = 4) :
     IsQuartetTree (speciesQuartet m q) := by
@@ -408,6 +414,7 @@ theorem displays_extend_iff {T : Finset (Finset S)} {q : QuartetTree R}
       rw [hLD] at hq4
       omega
 
+omit [Fintype S] [Fintype R] in
 /-- The image map is a bijection from the quartet trees on four individuals of four species onto
 the quartet trees on their species. -/
 theorem speciesQuartet_injOn {q q' : QuartetTree R} (h : #(q.taxa.image m) = 4)
@@ -425,6 +432,7 @@ theorem speciesQuartet_injOn {q q' : QuartetTree R} (h : #(q.taxa.image m) = 4)
       (coe_subset.2 (q.subset_taxa hB)), ← coe_image, ← coe_image, he]
   exact QuartetTree.eq_of_taxa_eq_of_mem htaxa hB (hBB' ▸ hB')
 
+omit [Fintype S] in
 /-- Every quartet tree on the species of four individuals of four species is the image of a quartet
 tree on those individuals. -/
 theorem exists_speciesQuartet_eq {Q : Finset R} (hQ : #Q = 4) (h : #(Q.image m) = 4)
@@ -479,6 +487,7 @@ theorem exists_isBinaryTree_displays (p : QuartetTree S) : ∃ T, IsBinaryTree T
 
 /-! ### Gene trees -/
 
+omit [Fintype R] in
 /-- A gene tree displays at most one quartet tree on four of its leaves. -/
 theorem IsTreeOn.displays_unique {L : Finset R} {t : Finset (Finset R)} (ht : IsTreeOn L t)
     {q q' : QuartetTree R} (hqL : q.taxa ⊆ L) (hq : Displays t q) (hq' : Displays t q')

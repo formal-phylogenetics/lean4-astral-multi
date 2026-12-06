@@ -68,7 +68,7 @@ theorem fig1_trivial_resolved :
   · exact ⟨isTrivial_of_card_image_le species (by decide) (by decide),
       quartetTree (ind 1) (ind 2) (ind 9) (ind 12) (by decide), fun T hT =>
         topologyOn_extend_of_three species (by decide) (by decide) (by decide) (by decide)
-          (by decide) (fig1_isUnrootedTree hT)⟩
+          (fig1_isUnrootedTree hT)⟩
   · exact ⟨isTrivial_of_card_image_le species (by decide) (by decide),
       quartetTree (ind 1) (ind 2) (ind 5) (ind 6) (by decide), fun T hT =>
         topologyOn_extend_of_two_two species (by decide) (by decide) (by decide) (by decide)

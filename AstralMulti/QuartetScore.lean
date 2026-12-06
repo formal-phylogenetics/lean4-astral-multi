@@ -326,7 +326,7 @@ the other side will match every possible extended species tree. Similarly, every
 puts `a` and `b` on the opposite side of a quartet tree will contradict any possible extended species
 tree"). Every extended tree restricted to `{a, b, c, d}` is the quartet tree `ab|cd`. -/
 theorem topologyOn_extend_of_three {a b c d : R} (h : #({a, b, c, d} : Finset R) = 4)
-    (hab : m a = m b) (hca : m c ≠ m a) (hda : m d ≠ m a) (hcd : m c ≠ m d)
+    (hab : m a = m b) (hca : m c ≠ m a) (hda : m d ≠ m a)
     {T : Finset (Finset S)} (hT : IsUnrootedTree T) :
     topologyOn (extend m T) {a, b, c, d} = {quartetTree a b c d h} := by
   exact qs_topologyOn_extend_pair m h hab hca hda hT
@@ -425,8 +425,8 @@ theorem topologyOn_extend_eq_of_card_image_le {Q : Finset R} (hQ : #Q = 4)
     rw [topologyOn_extend_of_two_two m h4 hmab hmcd (fun h => hca h.symm) hT,
       topologyOn_extend_of_two_two m h4 hmab hmcd (fun h => hca h.symm) hT']
   · -- two individuals of one species and two of two others
-    rw [topologyOn_extend_of_three m h4 hmab hca hda hmcd hT,
-      topologyOn_extend_of_three m h4 hmab hca hda hmcd hT']
+    rw [topologyOn_extend_of_three m h4 hmab hca hda hT,
+      topologyOn_extend_of_three m h4 hmab hca hda hT']
 
 /-- **All other quartets are trivial** (`sec2.2:trivial`, Section 2.2: "All other quartets (i.e., those
 that include at least one species with multiple individuals) are trivial"). -/
@@ -467,6 +467,7 @@ theorem isTrivial_iff {Q : Finset R} (hQ : #Q = 4) : IsTrivial m Q ↔ #(Q.image
 
 /-! ### Trivial quartets are inconsequential -/
 
+omit [Fintype S] in
 /-- The quartet score is the sum of its parts on important and on trivial quartets. -/
 theorem quartetScore_eq_add {k : ℕ} (L : Fin k → Finset R) (𝒯 : Fin k → Finset (Finset R))
     (T : Finset (Finset S)) :
