@@ -45,14 +45,18 @@ theorems are in the namespace `AstralMultiChallenge`.
   individuals are of four species, and trivial otherwise.
 * `dp_optimal` (Section 2.3): with allowed clusters respecting the species, ASTRAL-multi returns
   the extended tree of a binary species tree of largest quartet score among those drawing from `𝒞`.
+* `card_dpAnchors_of_four`, `dpAnchors_of_le_two`, `card_dpAnchors_of_three` (Section 2.3): an
+  important quartet is counted twice (if the extended tree displays it), a quartet of at most two
+  species never, and a trivial quartet `a₁a₂|bc` of three species exactly once.
 * `dp_value` (Section 2.3): the value of the recursion is twice the score, minus twice the part on
   trivial quartets, plus the weight of the trivial quartets it counts.
 * `consistency` (Section 2.2): under the multispecies coalescent with several individuals per
   species, the probability that ASTRAL-multi returns the extended species tree, for every search
   space holding it, tends to `1`.
-* `card_filter_mem_quadQuartets`, `average_quadQuartets` (Section 2.5): each quartet around a
-  semi-terminal branch lies in exactly two of the `d` quadripartitions (the paper says `d`), and
-  averaging the `d` proportions gives the proportion around the branch.
+* `card_aroundQuartets`, `card_filter_mem_quadQuartets`, `not_forall_card_eq_d`,
+  `average_quadQuartets` (Section 2.5): there are `(d choose 2)|X||Y|` quartets around a
+  semi-terminal branch; each lies in exactly two of the `d` quadripartitions, not in `d` of them as
+  the paper says; and averaging the `d` proportions gives the proportion around the branch.
 * `mlLength_isMax` (Section 2.5, after Sayyari and Mirarab 2016): `-ln (3/2)(1 - z)` maximizes the
   likelihood for `1/3 ≤ z < 1`.
 * `isMax_quartetScore_iff` (Section 1): the best species trees are the species trees of the best
@@ -191,6 +195,11 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 def IsUnrootedTree (T : Finset (Finset X)) : Prop :=
   ∃ H : Finset (Finset X), IsHierarchy H ∧ unroot H = T
 
+/-- A rooted binary tree, given by its clusters: a hierarchy in which every cluster with at least
+two leaves is the union of two disjoint clusters. -/
+def IsBinaryHierarchy (G : Finset (Finset X)) : Prop :=
+  IsHierarchy G ∧ ∀ A ∈ G, 2 ≤ #A → ∃ B ∈ G, ∃ C ∈ G, Disjoint B C ∧ B ∪ C = A
+
 /-- A binary unrooted tree: it has a binary rooting, in which every cluster with at least two taxa
 has exactly two children. -/
 def IsBinaryTree (T : Finset (Finset X)) : Prop :=
@@ -241,6 +250,11 @@ it. -/
 def tripartitionWeight (w : QuartetTree X → ℝ) (A B C : Finset X) : ℝ :=
   ∑ s, if IsAnchoredAt A B C s then w s else 0
 
+/-- The cluster `U` of `H` is an anchor of the quartet tree `s`: `s` is associated to the
+tripartition of `U` into two of its children and the complement `Uᶜ`. -/
+def IsAnchorOf (H : Finset (Finset X)) (U : Finset X) (s : QuartetTree X) : Prop :=
+  ∃ A ∈ childClusters H U, ∃ B ∈ childClusters H U, A ≠ B ∧ IsAnchoredAt A B Uᶜ s
+
 /-- The allowed splits of `C`: the nonempty `A' ⊂ C` with `A' ∈ X*` and `C - A' ∈ X*`. -/
 def astralSplits (𝒞 : Finset (Finset X)) (C : Finset X) : Finset (Finset X) :=
   𝒞.filter fun A => A.Nonempty ∧ A ⊂ C ∧ C \ A ∈ 𝒞
@@ -284,7 +298,7 @@ species. -/
 def collapse (m : R → S) (U : Finset (Finset R)) : Finset (Finset S) :=
   (U.filter (IsSpeciesClosed m)).image (Finset.image m)
 
-/-- `t` is an unrooted tree on the leaf set `L ⊆ R`. -/
+/-- `t` is an unrooted tree on the leaf set `L ⊆ R` (nonempty, since a tree has a leaf). -/
 def IsTreeOn (L : Finset R) (t : Finset (Finset R)) : Prop :=
   (∀ A ∈ t, A ⊆ L) ∧ IsUnrootedTree (t.image fun A => A.subtype (· ∈ L))
 
@@ -355,6 +369,12 @@ individuals. -/
 def IsMultiOutput (w : QuartetTree R → ℝ) (m : R → S) (𝒞 : Finset (Finset R))
     (U : Finset (Finset R)) : Prop :=
   ∃ H, IsMultiTraceback w m 𝒞 univ H ∧ U = unroot H
+
+/-- The clusters `U` of the rooted species tree `H` at which the dynamic program counts the quartet
+tree `q`: `q` is associated to the tripartition of the individuals into the lifted children of `U`
+and the lifted complement of `U`. -/
+def dpAnchors (m : R → S) (H : Finset (Finset S)) (q : QuartetTree R) : Finset (Finset S) :=
+  H.filter fun U => IsAnchorOf (H.image (lift m)) (lift m U) q
 
 /-- The total weight of the quartet trees `a₁a₂|bc` with `a₁, a₂` of one species and `b, c` of two
 others. -/
@@ -520,6 +540,32 @@ theorem fnRate_eq_nrfDistance {X : Type*} [Fintype X] [DecidableEq X] {T T' : Fi
 theorem defaultRounds_examples (m : R → S) :
     (maxIndividuals m = 5 → defaultRounds m = 4) ∧ (maxIndividuals m = 10 → defaultRounds m = 5) ∧
       (maxIndividuals m = 20 → defaultRounds m = 6) ∧ (maxIndividuals m = 40 → defaultRounds m = 7) := by
+  sorry
+
+/-- **An important quartet is counted exactly twice** (Section 2.3): twice if the extended species
+tree displays it, never otherwise. -/
+theorem card_dpAnchors_of_four {m : R → S} (hm : Function.Surjective m) {H : Finset (Finset S)}
+    (hH : IsBinaryHierarchy H) {q : QuartetTree R} (hq : #(q.taxa.image m) = 4) :
+    #(dpAnchors m H q) = if Displays (extend m (unroot H)) q then 2 else 0 := by
+  sorry
+
+/-- **Quartets of at most two species are never counted** (Section 2.3). -/
+theorem dpAnchors_of_le_two {m : R → S} (hm : Function.Surjective m) {H : Finset (Finset S)}
+    (hH : IsHierarchy H) {q : QuartetTree R} (hq : #(q.taxa.image m) ≤ 2) : dpAnchors m H q = ∅ := by
+  sorry
+
+/-- **A trivial quartet `a₁a₂|bc` of three species is counted exactly once** (Section 2.3). -/
+theorem card_dpAnchors_of_three {m : R → S} (hm : Function.Surjective m) {H : Finset (Finset S)}
+    (hH : IsBinaryHierarchy H) {q : QuartetTree R} (hq : #(q.taxa.image m) = 3)
+    (hB : ∃ B ∈ q.val, #(B.image m) = 1) : #(dpAnchors m H q) = 1 := by
+  sorry
+
+/-- **A quartet around a semi-terminal branch is not in `d` quadripartitions** (Section 2.5, "we
+have counted each quartet exactly `d` times"): with at least three individuals in `D`, some quartet
+around the branch lies in fewer than `d` of them. -/
+theorem not_forall_card_eq_d {D X Y : Finset R} (hDX : Disjoint D X) (hDY : Disjoint D Y)
+    (hXY : Disjoint X Y) (hD : 3 ≤ #D) (hX : X.Nonempty) (hY : Y.Nonempty) :
+    ¬ ∀ Q ∈ aroundQuartets D X Y, #(D.filter fun i => Q ∈ quadQuartets D X Y i) = #D := by
   sorry
 
 /-- A compared theorem: samples of gene trees from the multispecies coalescent with several

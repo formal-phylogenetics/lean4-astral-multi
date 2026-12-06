@@ -123,6 +123,32 @@ theorem defaultRounds_examples (m : R → S) :
       (maxIndividuals m = 20 → defaultRounds m = 6) ∧ (maxIndividuals m = 40 → defaultRounds m = 7) := by
   exact AstralMulti.defaultRounds_examples m
 
+/-- **An important quartet is counted exactly twice** (Section 2.3): twice if the extended species
+tree displays it, never otherwise. -/
+theorem card_dpAnchors_of_four {m : R → S} (hm : Function.Surjective m) {H : Finset (Finset S)}
+    (hH : IsBinaryHierarchy H) {q : QuartetTree R} (hq : #(q.taxa.image m) = 4) :
+    #(dpAnchors m H q) = if Displays (extend m (unroot H)) q then 2 else 0 := by
+  exact AstralMulti.card_dpAnchors_of_four m hm hH hq
+
+/-- **Quartets of at most two species are never counted** (Section 2.3). -/
+theorem dpAnchors_of_le_two {m : R → S} (hm : Function.Surjective m) {H : Finset (Finset S)}
+    (hH : IsHierarchy H) {q : QuartetTree R} (hq : #(q.taxa.image m) ≤ 2) : dpAnchors m H q = ∅ := by
+  exact AstralMulti.dpAnchors_of_le_two m hm hH hq
+
+/-- **A trivial quartet `a₁a₂|bc` of three species is counted exactly once** (Section 2.3). -/
+theorem card_dpAnchors_of_three {m : R → S} (hm : Function.Surjective m) {H : Finset (Finset S)}
+    (hH : IsBinaryHierarchy H) {q : QuartetTree R} (hq : #(q.taxa.image m) = 3)
+    (hB : ∃ B ∈ q.val, #(B.image m) = 1) : #(dpAnchors m H q) = 1 := by
+  exact AstralMulti.card_dpAnchors_of_three m hm hH hq hB
+
+/-- **A quartet around a semi-terminal branch is not in `d` quadripartitions** (Section 2.5, "we
+have counted each quartet exactly `d` times"): with at least three individuals in `D`, some quartet
+around the branch lies in fewer than `d` of them. -/
+theorem not_forall_card_eq_d {D X Y : Finset R} (hDX : Disjoint D X) (hDY : Disjoint D Y)
+    (hXY : Disjoint X Y) (hD : 3 ≤ #D) (hX : X.Nonempty) (hY : Y.Nonempty) :
+    ¬ ∀ Q ∈ aroundQuartets D X Y, #(D.filter fun i => Q ∈ quadQuartets D X Y i) = #D := by
+  exact AstralMulti.not_forall_card_eq_d hDX hDY hXY hD hX hY
+
 /-- A compared theorem: samples of gene trees from the multispecies coalescent with several
 individuals per species exist, so that `consistency` is not vacuous. -/
 theorem exists_isMultiSample {S : Type u} [Fintype S] [DecidableEq S] {R : Type v} [Fintype R]

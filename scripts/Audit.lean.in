@@ -115,7 +115,9 @@ meta def paperResults : List (String × Name) :=
 `palomar/AstralMulti/comparator.json`), as the Solution restates them. -/
 meta def solutionResults : List Name :=
   [``AstralMultiChallenge.isImportant_iff, ``AstralMultiChallenge.isTrivial_iff,
-   ``AstralMultiChallenge.dp_optimal, ``AstralMultiChallenge.dp_value,
+   ``AstralMultiChallenge.dp_optimal, ``AstralMultiChallenge.card_dpAnchors_of_four,
+   ``AstralMultiChallenge.dpAnchors_of_le_two, ``AstralMultiChallenge.card_dpAnchors_of_three,
+   ``AstralMultiChallenge.dp_value, ``AstralMultiChallenge.not_forall_card_eq_d,
    ``AstralMultiChallenge.consistency, ``AstralMultiChallenge.card_filter_mem_quadQuartets,
    ``AstralMultiChallenge.average_quadQuartets, ``AstralMultiChallenge.card_aroundQuartets,
    ``AstralMultiChallenge.mlLength_isMax, ``AstralMultiChallenge.isMax_quartetScore_iff,

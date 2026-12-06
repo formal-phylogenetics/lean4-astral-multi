@@ -5,9 +5,13 @@
     "AstralMultiChallenge.isImportant_iff",
     "AstralMultiChallenge.isTrivial_iff",
     "AstralMultiChallenge.dp_optimal",
+    "AstralMultiChallenge.card_dpAnchors_of_four",
+    "AstralMultiChallenge.dpAnchors_of_le_two",
+    "AstralMultiChallenge.card_dpAnchors_of_three",
     "AstralMultiChallenge.dp_value",
     "AstralMultiChallenge.consistency",
     "AstralMultiChallenge.card_filter_mem_quadQuartets",
+    "AstralMultiChallenge.not_forall_card_eq_d",
     "AstralMultiChallenge.average_quadQuartets",
     "AstralMultiChallenge.card_aroundQuartets",
     "AstralMultiChallenge.mlLength_isMax",
@@ -19,6 +23,10 @@
     "AstralMultiChallenge.returns_of_forall_eq_extend"
   ],
   "definition_names": [],
-  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
   "enable_nanoda": true
 }

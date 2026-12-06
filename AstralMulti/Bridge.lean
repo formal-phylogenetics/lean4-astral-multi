@@ -94,6 +94,12 @@ theorem displays_iff (T : Finset (Finset X)) (s : QuartetTree X) :
 theorem topologyOn_eq (t : Finset (Finset X)) (Q : Finset X) :
     topologyOn t Q = AstralMulti.topologyOn t Q := rfl
 
+theorem isBinaryHierarchy_iff (H : Finset (Finset X)) :
+    IsBinaryHierarchy H ↔ Phylogenetics.IsBinaryHierarchy H := Iff.rfl
+
+theorem isAnchorOf_iff (H : Finset (Finset X)) (U : Finset X) (s : QuartetTree X) :
+    IsAnchorOf H U s ↔ Phylogenetics.IsAnchorOf H U s := Iff.rfl
+
 theorem tripartitionWeight_eq (w : QuartetTree X → ℝ) (A B C : Finset X) :
     tripartitionWeight w A B C = Phylogenetics.tripartitionWeight w A B C := by
   unfold tripartitionWeight Phylogenetics.tripartitionWeight
@@ -186,6 +192,9 @@ theorem isMultiOutput_iff (w : QuartetTree R → ℝ) (m : R → S) (𝒞 : Fins
     (U : Finset (Finset R)) : IsMultiOutput w m 𝒞 U ↔ AstralMulti.IsMultiOutput w m 𝒞 U := by
   unfold IsMultiOutput AstralMulti.IsMultiOutput
   exact exists_congr fun H => and_congr_left fun _ => isMultiTraceback_iff _ _ _ _ _
+
+theorem dpAnchors_eq (m : R → S) (H : Finset (Finset S)) (q : QuartetTree R) :
+    dpAnchors m H q = AstralMulti.dpAnchors m H q := rfl
 
 theorem threeWeight_eq (m : R → S) (w : QuartetTree R → ℝ) :
     threeWeight m w = AstralMulti.threeWeight m w := rfl

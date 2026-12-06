@@ -165,6 +165,11 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 def IsUnrootedTree (T : Finset (Finset X)) : Prop :=
   ∃ H : Finset (Finset X), IsHierarchy H ∧ unroot H = T
 
+/-- A rooted binary tree, given by its clusters: a hierarchy in which every cluster with at least
+two leaves is the union of two disjoint clusters. -/
+def IsBinaryHierarchy (G : Finset (Finset X)) : Prop :=
+  IsHierarchy G ∧ ∀ A ∈ G, 2 ≤ #A → ∃ B ∈ G, ∃ C ∈ G, Disjoint B C ∧ B ∪ C = A
+
 /-- A binary unrooted tree: it has a binary rooting, in which every cluster with at least two taxa
 has exactly two children. -/
 def IsBinaryTree (T : Finset (Finset X)) : Prop :=
@@ -215,6 +220,11 @@ it. -/
 def tripartitionWeight (w : QuartetTree X → ℝ) (A B C : Finset X) : ℝ :=
   ∑ s, if IsAnchoredAt A B C s then w s else 0
 
+/-- The cluster `U` of `H` is an anchor of the quartet tree `s`: `s` is associated to the
+tripartition of `U` into two of its children and the complement `Uᶜ`. -/
+def IsAnchorOf (H : Finset (Finset X)) (U : Finset X) (s : QuartetTree X) : Prop :=
+  ∃ A ∈ childClusters H U, ∃ B ∈ childClusters H U, A ≠ B ∧ IsAnchoredAt A B Uᶜ s
+
 /-- The allowed splits of `C`: the nonempty `A' ⊂ C` with `A' ∈ X*` and `C - A' ∈ X*`. -/
 def astralSplits (𝒞 : Finset (Finset X)) (C : Finset X) : Finset (Finset X) :=
   𝒞.filter fun A => A.Nonempty ∧ A ⊂ C ∧ C \ A ∈ 𝒞
@@ -258,7 +268,7 @@ species. -/
 def collapse (m : R → S) (U : Finset (Finset R)) : Finset (Finset S) :=
   (U.filter (IsSpeciesClosed m)).image (Finset.image m)
 
-/-- `t` is an unrooted tree on the leaf set `L ⊆ R`. -/
+/-- `t` is an unrooted tree on the leaf set `L ⊆ R` (nonempty, since a tree has a leaf). -/
 def IsTreeOn (L : Finset R) (t : Finset (Finset R)) : Prop :=
   (∀ A ∈ t, A ⊆ L) ∧ IsUnrootedTree (t.image fun A => A.subtype (· ∈ L))
 
@@ -329,6 +339,12 @@ individuals. -/
 def IsMultiOutput (w : QuartetTree R → ℝ) (m : R → S) (𝒞 : Finset (Finset R))
     (U : Finset (Finset R)) : Prop :=
   ∃ H, IsMultiTraceback w m 𝒞 univ H ∧ U = unroot H
+
+/-- The clusters `U` of the rooted species tree `H` at which the dynamic program counts the quartet
+tree `q`: `q` is associated to the tripartition of the individuals into the lifted children of `U`
+and the lifted complement of `U`. -/
+def dpAnchors (m : R → S) (H : Finset (Finset S)) (q : QuartetTree R) : Finset (Finset S) :=
+  H.filter fun U => IsAnchorOf (H.image (lift m)) (lift m U) q
 
 /-- The total weight of the quartet trees `a₁a₂|bc` with `a₁, a₂` of one species and `b, c` of two
 others. -/
