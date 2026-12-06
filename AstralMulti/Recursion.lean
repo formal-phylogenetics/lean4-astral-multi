@@ -40,6 +40,10 @@ has some but not all individuals of a species; (ii) the boundary condition is ch
   the tripartition of the individuals into the lifted children of `U` and the lifted complement;
   `dpAnchors m H q` holds the clusters at which the quartet tree `q` is counted, and `dpWeight w m H`
   is the total.
+
+Some lemmas on binary cluster trees (the children of a node built from two subtrees) are adapted
+from lean4-phylogenetics' `Phylogenetics/Tree/AstralDP.lean` (commit `3fcabfd`, Apache-2.0), where
+they are private.
 -/
 
 @[expose] public noncomputable section

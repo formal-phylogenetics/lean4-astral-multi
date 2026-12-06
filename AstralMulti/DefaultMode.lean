@@ -41,6 +41,10 @@ the species tree, and `consistency` applies.
   rounds (`extendedSearchSpace`, indexed by `Fin (k * r)` through `finProdFinEquiv`), and the sets
   that ASTRAL-III's heuristics add, as long as they contain all or none of the individuals of each
   species and come with their complements.
+
+The positive probability of a gene tree and its almost sure appearance among the gene trees are
+adapted from lean4-astral's `Astral.pos_prob_matching` and `Astral.ae_eventually_gene_tree` (commit
+`c111153`, Apache-2.0), for any binary gene tree.
 -/
 
 @[expose] public noncomputable section

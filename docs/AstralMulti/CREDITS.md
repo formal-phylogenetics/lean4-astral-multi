@@ -42,7 +42,7 @@ How it was made:
 - Audit: the main session wrote the report and the README; a sub-agent gathered the literature, and
   another checked the findings and the literature section, whose corrections were applied.
 
-Figures, from 2026-12-05 22:50:48 CST (UTC-6) to the commit that completes `REPORT.md`, 2026-12-06
+Figures, from 2026-12-05 22:50:48 CST (UTC-6) to the commit that completes [`REPORT.md`](REPORT.md), 2026-12-06
 00:50:59 CST:
 
 - elapsed time: 2.00 hours;

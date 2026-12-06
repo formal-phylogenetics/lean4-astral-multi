@@ -8,10 +8,11 @@ public import Astral.Approach.Coalescent
 
 Lemma 5 of Allman, Degnan, Rhodes 2011 (`External.Allman2011.lemma5`) applied to four taxa: the
 probability that a gene tree displays a quartet tree on four taxa `S` is the probability that a
-gene tree of the species tree restricted to `S` displays it. The argument is lean4-astral's
-(`Astral.sum_displays_eq_restrict`, in its proof of Theorem 2 of Mirarab et al. 2014): Lemma 5, and
-a family of sides displays a quartet tree on `S` exactly when its restriction to `S` does
-(`Astral.displays_restrictSplits_iff`).
+gene tree of the species tree restricted to `S` displays it. The argument is Lemma 5, with the fact
+that a family of sides displays a quartet tree on `S` exactly when its restriction to `S` does
+(`Astral.displays_restrictSplits_iff`). The proof is adapted from lean4-astral's
+`Astral.sum_displays_eq_restrict`, in its proof of Theorem 2 of Mirarab et al. 2014 (commit
+`c111153`, Apache-2.0).
 -/
 
 @[expose] public noncomputable section

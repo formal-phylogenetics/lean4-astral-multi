@@ -33,6 +33,10 @@ consistent."
 * Statistical consistency: the probability that the score has its unique maximum at the species
   tree, and that ASTRAL-multi returns its extended tree for every search space that holds it, tends
   to `1` as the number of genes grows.
+
+The construction of samples (`exists_isMultiSample`) and the unique maximum from the margins are
+adapted from lean4-astral's `Astral.exists_isMSCSample` and `Astral.score_lt_of_margin` (commit
+`c111153`, Apache-2.0), for several individuals per species and for arbitrary weights.
 -/
 
 @[expose] public noncomputable section
