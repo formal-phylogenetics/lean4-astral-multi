@@ -285,7 +285,7 @@ namespace Audit
 general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
 The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
-  [("Mirarab et al. 2014, Lemma 1", ``External.Mirarab2014.lemma1),
+  [("Mirarab et al. 2014, Lemma 1", ``External.Mirarab2014.lemma1_rooted),
    ("Mirarab et al. 2014, Thm 2: SLLN", ``External.Mirarab2014.ae_tendsto_freq),
    ("Mirarab et al. 2014, Thm 2: a.s. to probability",
      ``External.Mirarab2014.tendsto_measure_of_ae_eventually),

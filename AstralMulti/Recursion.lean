@@ -1085,7 +1085,7 @@ theorem card_dpAnchors_of_four (hm : Function.Surjective m) {H : Finset (Finset 
     rw [dp_isAnchorOf_iff hm]
     unfold IsAnchorOf
     simp only [dp_isAnchoredAt_lift_iff hq]
-  rw [hfilter, External.Mirarab2014.lemma1 hHier hbin]
+  rw [hfilter, External.Mirarab2014.lemma1_rooted hHier hbin]
   exact if_congr (displays_extend_iff hq).symm rfl rfl
 
 /-- **Quartets of at most two species are never counted** (`sec2.3:le2-never`, Section 2.3: "A quartet

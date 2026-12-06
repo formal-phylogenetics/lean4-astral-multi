@@ -28,7 +28,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 Lemma 1, for rooted binary trees): the clusters of a binary rooted tree at which a quartet tree is
 associated to the tripartition into the two children and the complement are two if the tree
 displays it, and none otherwise. -/
-theorem lemma1 {H : Finset (Finset X)} (hH : IsHierarchy H)
+theorem lemma1_rooted {H : Finset (Finset X)} (hH : IsHierarchy H)
     (hbin : ∀ A ∈ H, 2 ≤ A.card → (childClusters H A).card = 2) (s : QuartetTree X) :
     (H.filter fun U => IsAnchorOf H U s).card = if Displays (unroot H) s then 2 else 0 :=
   hH.card_filter_isAnchorOf hbin s
