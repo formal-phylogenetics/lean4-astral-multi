@@ -49,42 +49,52 @@ variable (m : R → S)
 
 /-! ### Lifting sets of species -/
 
+omit [Fintype S] [DecidableEq R] in
 @[simp] theorem mem_lift {A : Finset S} {r : R} : r ∈ lift m A ↔ m r ∈ A := by
   simp [lift]
 
+omit [DecidableEq R] in
 @[simp] theorem lift_univ : lift m (univ : Finset S) = univ := by
   ext r; simp
 
+omit [Fintype S] [DecidableEq R] in
 @[simp] theorem lift_empty : lift m (∅ : Finset S) = ∅ := by
   ext r; simp
 
 theorem lift_compl (A : Finset S) : lift m Aᶜ = (lift m A)ᶜ := by
   ext r; simp
 
+omit [Fintype S] in
 theorem lift_inter (A B : Finset S) : lift m (A ∩ B) = lift m A ∩ lift m B := by
   ext r; simp
 
+omit [Fintype S] in
 theorem lift_union (A B : Finset S) : lift m (A ∪ B) = lift m A ∪ lift m B := by
   ext r; simp
 
+omit [Fintype S] in
 theorem lift_sdiff (A B : Finset S) : lift m (A \ B) = lift m A \ lift m B := by
   ext r; simp
 
+omit [Fintype S] [DecidableEq R] in
 theorem lift_mono {A B : Finset S} (h : A ⊆ B) : lift m A ⊆ lift m B := fun r hr => by
   rw [mem_lift] at hr ⊢; exact h hr
 
 variable {m}
 
+omit [Fintype S] [DecidableEq R] in
 theorem lift_subset_lift_iff (hm : Function.Surjective m) {A B : Finset S} :
     lift m A ⊆ lift m B ↔ A ⊆ B := by
   refine ⟨fun h s hs => ?_, lift_mono m⟩
   obtain ⟨r, rfl⟩ := hm s
   exact (mem_lift m).1 (h ((mem_lift m).2 hs))
 
+omit [Fintype S] [DecidableEq R] in
 theorem lift_injective (hm : Function.Surjective m) : Function.Injective (lift m) := by
   intro A B h
   exact subset_antisymm ((lift_subset_lift_iff hm).1 h.le) ((lift_subset_lift_iff hm).1 h.ge)
 
+omit [Fintype S] [DecidableEq R] in
 theorem lift_nonempty_iff (hm : Function.Surjective m) {A : Finset S} :
     (lift m A).Nonempty ↔ A.Nonempty := by
   constructor
@@ -94,6 +104,7 @@ theorem lift_nonempty_iff (hm : Function.Surjective m) {A : Finset S} :
     obtain ⟨r, rfl⟩ := hm s
     exact ⟨r, (mem_lift m).2 hs⟩
 
+omit [DecidableEq R] in
 theorem lift_eq_univ_iff (hm : Function.Surjective m) {A : Finset S} :
     lift m A = univ ↔ A = univ := by
   constructor
@@ -102,6 +113,7 @@ theorem lift_eq_univ_iff (hm : Function.Surjective m) {A : Finset S} :
   · rintro rfl
     exact lift_univ m
 
+omit [Fintype S] [DecidableEq R] in
 theorem image_lift (hm : Function.Surjective m) (A : Finset S) : (lift m A).image m = A := by
   ext s
   rw [mem_image]
@@ -116,11 +128,13 @@ theorem image_lift (hm : Function.Surjective m) (A : Finset S) : (lift m A).imag
 
 variable (m)
 
+omit [Fintype S] [DecidableEq R] in
 theorem isSpeciesClosed_lift (A : Finset S) : IsSpeciesClosed m (lift m A) := by
   intro r r' h hr
   rw [mem_lift] at hr ⊢
   rwa [← h]
 
+omit [Fintype S] [DecidableEq R] in
 theorem isSpeciesClosed_iff_lift_image {A : Finset R} :
     IsSpeciesClosed m A ↔ lift m (A.image m) = A := by
   constructor
@@ -159,6 +173,7 @@ theorem IsSpeciesClosed.sdiff {A B : Finset R} (hA : IsSpeciesClosed m A)
   intro r r' he hr
   exact mem_sdiff.2 ⟨hA r r' he (mem_sdiff.1 hr).1, fun h' => (mem_sdiff.1 hr).2 (hB r' r he.symm h')⟩
 
+omit [Fintype S] [DecidableEq R] in
 /-- A species-closed set contains all or none of the individuals of a species. -/
 theorem IsSpeciesClosed.lift_singleton_subset_or_disjoint {A : Finset R} (h : IsSpeciesClosed m A)
     (s : S) : lift m {s} ⊆ A ∨ Disjoint (lift m {s}) A := by
@@ -200,6 +215,7 @@ theorem lift_mem_extend (hm : Function.Surjective m) {T : Finset (Finset S)} {B 
   exact (mem_extend m).2 ⟨⟨(lift_nonempty_iff hm).2 hne, fun h => hu ((lift_eq_univ_iff hm).1 h)⟩,
     Or.inl ⟨B, hB, rfl⟩⟩
 
+omit [Fintype S] in
 theorem singleton_mem_extend {T : Finset (Finset S)} (hR : 2 ≤ Fintype.card R) (r : R) :
     {r} ∈ extend m T := by
   refine (mem_extend m).2 ⟨⟨singleton_nonempty r, fun h => ?_⟩, Or.inr ⟨r, Or.inl rfl⟩⟩
@@ -207,6 +223,7 @@ theorem singleton_mem_extend {T : Finset (Finset S)} (hR : 2 ≤ Fintype.card R)
   rw [card_singleton, card_univ] at this
   omega
 
+omit [Fintype S] in
 theorem compl_singleton_mem_extend {T : Finset (Finset S)} (hR : 2 ≤ Fintype.card R) (r : R) :
     ({r} : Finset R)ᶜ ∈ extend m T := by
   refine (mem_extend m).2 ⟨⟨?_, fun h => ?_⟩, Or.inr ⟨r, Or.inr rfl⟩⟩
@@ -348,6 +365,7 @@ theorem isQuartetTree_speciesQuartet {q : QuartetTree R} (h : #(q.taxa.image m) 
       exact hd.symm
     · exact absurd ((mem_singleton.1 hD).trans (mem_singleton.1 hE).symm) hDE
 
+omit [Fintype S] [Fintype R] in
 /-- The taxa of the image are the species of the taxa. -/
 theorem taxa_speciesQuartet {q : QuartetTree R} (h : #(q.taxa.image m) = 4) :
     QuartetTree.taxa ⟨speciesQuartet m q, isQuartetTree_speciesQuartet h⟩ = q.taxa.image m := by
@@ -360,6 +378,7 @@ theorem taxa_speciesQuartet {q : QuartetTree R} (h : #(q.taxa.image m) = 4) :
   · rintro ⟨r, ⟨B, hB, hr⟩, rfl⟩
     exact ⟨_, ⟨B, hB, rfl⟩, mem_image_of_mem m hr⟩
 
+omit [Fintype S] in
 /-- **On four species, the extended tree displays what the species tree displays.** -/
 theorem displays_extend_iff {T : Finset (Finset S)} {q : QuartetTree R}
     (h : #(q.taxa.image m) = 4) :

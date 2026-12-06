@@ -108,6 +108,7 @@ private theorem qs_isUnrootedTree {T : Finset (Finset S)} (hT : IsBinaryTree T) 
   obtain ⟨H, hH, rfl, -⟩ := hT
   exact ⟨H, hH, rfl⟩
 
+omit [Fintype S] in
 /-- A side of an extended tree that meets the taxa of a quartet tree in one of its cherries
 contains all or none of the individuals of each species: the sides `{r}` and `R - {r}` meet four
 taxa in one or three of them. -/
@@ -126,6 +127,7 @@ private theorem qs_exists_speciesClosed_of_displays {T : Finset (Finset S)} {q :
     have := (pred_card_le_card_erase (s := q.taxa) (a := r)).trans (card_le_card hsub)
     omega
 
+omit [Fintype S] in
 /-- A species-closed set that contains `x` and meets `Q` in at most two individuals, among which `x`
 and another individual `y` of the species of `x`, meets `Q` in the individuals of that species. -/
 private theorem qs_inter_eq_of_speciesClosed {A Q : Finset R} (hA : IsSpeciesClosed m A)
@@ -340,6 +342,7 @@ theorem topologyOn_extend_of_two_two {a b c d : R} (h : #({a, b, c, d} : Finset 
     topologyOn (extend m T) {a, b, c, d} = {quartetTree a b c d h} := by
   exact qs_topologyOn_extend_pair m h hab hac.symm (fun h' => hac (hcd.trans h').symm) hT
 
+omit [Fintype S] in
 /-- **Three or four individuals of one species** (`sec2.2:unresolved`, Section 2.2: "Quartets that
 include three (e.g., `{1, 2, 3, 5}` in Fig. 1) or four (e.g., `{1, 2, 3, 4}` in Fig. 1) individuals
 from the same species will always be unresolved in any extended species tree"). -/

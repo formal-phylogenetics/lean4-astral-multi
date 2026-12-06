@@ -160,6 +160,7 @@ theorem isTrivial_iff' (m : R → S) (Q : Finset R) : IsTrivial m Q ↔ AstralMu
 theorem isImportant_iff' (m : R → S) (Q : Finset R) :
     IsImportant m Q ↔ AstralMulti.IsImportant m Q := Iff.rfl
 
+omit [Fintype S] in
 /-- The recursion of the Challenge is that of the library. -/
 theorem multiValue_eq (w : QuartetTree R → ℝ) (m : R → S) (𝒞 : Finset (Finset R)) (C : Finset R) :
     multiValue w m 𝒞 C = AstralMulti.multiValue w m 𝒞 C := by
@@ -177,12 +178,14 @@ theorem multiValue_eq (w : QuartetTree R → ℝ) (m : R → S) (𝒞 : Finset (
         ih #(C \ A.1) (h ▸ card_lt_card (sdiff_ssubset hA'.2.2.1.subset hA'.2.1)) _ rfl,
         tripartitionWeight_eq]
 
+omit [Fintype S] in
 theorem multiOptimalSplits_eq (w : QuartetTree R → ℝ) (m : R → S) (𝒞 : Finset (Finset R))
     (C : Finset R) : multiOptimalSplits w m 𝒞 C = AstralMulti.multiOptimalSplits w m 𝒞 C := by
   unfold multiOptimalSplits AstralMulti.multiOptimalSplits
   refine filter_congr fun A _ => ?_
   rw [multiValue_eq, multiValue_eq, multiValue_eq, tripartitionWeight_eq]
 
+omit [Fintype S] in
 /-- Backtracking in the Challenge is backtracking in the library. -/
 theorem isMultiTraceback_iff (w : QuartetTree R → ℝ) (m : R → S) (𝒞 : Finset (Finset R))
     (C : Finset R) (H : Finset (Finset R)) :
@@ -197,6 +200,7 @@ theorem isMultiTraceback_iff (w : QuartetTree R → ℝ) (m : R → S) (𝒞 : F
     | leaf h => exact .leaf h
     | node hA _ _ ih₁ ih₂ => exact .node ((multiOptimalSplits_eq w m 𝒞 _).symm ▸ hA) ih₁ ih₂
 
+omit [Fintype S] in
 theorem isMultiOutput_iff (w : QuartetTree R → ℝ) (m : R → S) (𝒞 : Finset (Finset R))
     (U : Finset (Finset R)) : IsMultiOutput w m 𝒞 U ↔ AstralMulti.IsMultiOutput w m 𝒞 U := by
   unfold IsMultiOutput AstralMulti.IsMultiOutput

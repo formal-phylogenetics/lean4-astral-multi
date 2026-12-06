@@ -139,6 +139,7 @@ theorem isUnrootedTree_subsample {L : Finset R} {t : Finset (Finset R)} (ht : Is
     · unfold unroot
       simp
 
+omit [Fintype S] in
 /-- **The extended trees respect the species** (`sec2.4:constraint`, Section 2.4). Every side of the
 extended tree of a species tree with at least two individuals on each side contains all or none of
 the individuals of each species. The other sides are those of the pendant edges of the individuals
@@ -154,6 +155,7 @@ theorem isSpeciesClosed_of_mem_extend {T : Finset (Finset S)} {A : Finset R}
   · rw [compl_compl, card_singleton] at h2'
     omega
 
+omit [Fintype S] in
 /-- The other sides of an extended tree are the sides of the pendant edges of the individuals, or
 also respect the species. -/
 theorem mem_extend_cases {T : Finset (Finset S)} {A : Finset R} (hA : A ∈ extend m T) :

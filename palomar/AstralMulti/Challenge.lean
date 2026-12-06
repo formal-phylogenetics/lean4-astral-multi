@@ -536,6 +536,7 @@ theorem fnRate_eq_nrfDistance {X : Type*} [Fintype X] [DecidableEq X] {T T' : Fi
     (hT : IsBinaryTree T) (hT' : IsBinaryTree T') : fnRate T T' = nrfDistance T T' := by
   sorry
 
+omit [DecidableEq R] in
 /-- **The default number of rounds** (Section 2.4). -/
 theorem defaultRounds_examples (m : R → S) :
     (maxIndividuals m = 5 → defaultRounds m = 4) ∧ (maxIndividuals m = 10 → defaultRounds m = 5) ∧

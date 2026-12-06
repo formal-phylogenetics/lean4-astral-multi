@@ -231,6 +231,7 @@ theorem isAnchoredAt_quartetTree_iff {a b c d : R} (h : #({a, b, c, d} : Finset 
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
     Matrix.tail_cons, or_assoc]
 
+omit [Fintype S] [DecidableEq S] in
 /-- **Each species lies in one part** (`sec2.3:sides`, Section 2.3: "With these constraints, for any
 `w(X|Y|Z)` calculation, all individuals of any species will belong to only one of `X`, `Y`, or
 `Z`"). When the allowed clusters contain all or none of the individuals of each species, so do the
@@ -335,6 +336,7 @@ end ClusterTree
 
 variable {m}
 
+omit [Fintype S] [DecidableEq R] in
 private theorem dp_lift_ssubset_lift_iff (hm : Function.Surjective m) {A B : Finset S} :
     lift m A ⊂ lift m B ↔ A ⊂ B := by
   rw [ssubset_iff_subset_ne, ssubset_iff_subset_ne, lift_subset_lift_iff hm, Ne, Ne,
@@ -504,6 +506,7 @@ private theorem dp_isMultiTraceback_spec (hm : Function.Surjective m) {w : Quart
 
 variable (m)
 
+omit [Fintype S] in
 /-- Backtracking can run from every set of individuals whose value is not `⊥`. -/
 private theorem dp_exists_isMultiTraceback_of_ne_bot (w : QuartetTree R → ℝ)
     (𝒞 : Finset (Finset R)) {C : Finset R} (hC : multiValue w m 𝒞 C ≠ ⊥) :
@@ -672,10 +675,12 @@ private theorem dp_pair_mem_of_isAnchoredAt {X Y Z : Finset R} (hX : IsSpeciesCl
   · exact dp_pair_mem_of_isSplitBy hY hZ hYZ hXY.symm hXZ.symm h hu hv huv he
   · exact dp_pair_mem_of_isSplitBy hZ hX hXZ.symm hYZ.symm hXY h hu hv huv he
 
+omit [Fintype S] [DecidableEq R] in
 private theorem dp_disjoint_lift {A B : Finset S} (h : Disjoint A B) :
     Disjoint (lift m A) (lift m B) :=
   disjoint_left.2 fun _ h1 h2 => disjoint_left.1 h ((mem_lift m).1 h1) ((mem_lift m).1 h2)
 
+omit [Fintype S] in
 /-- On four individuals of four species, the quartet tree `q` is associated to a lifted tripartition
 exactly when its image is associated to the tripartition of the species. -/
 private theorem dp_isSplitBy_lift_iff {q : QuartetTree R} (hq : #(q.taxa.image m) = 4)
@@ -729,6 +734,7 @@ private theorem dp_isSplitBy_lift_iff {q : QuartetTree R} (hq : #(q.taxa.image m
       exact hrab (by rw [hinj hrq (hDq hb) (h.trans hby.symm)];
                      exact mem_insert_of_mem (mem_singleton_self _))
 
+omit [Fintype S] in
 /-- A quartet tree whose cherry `{b, c}` has its two individuals in two parts and whose other cherry
 is of a species of the third part is split by the lifted tripartition. -/
 private theorem dp_isSplitBy_lift {X Y Z : Finset S} {q : QuartetTree R} {b c : R} {σ : S}
@@ -740,6 +746,7 @@ private theorem dp_isSplitBy_lift {X Y Z : Finset S} {q : QuartetTree R} {b c : 
   · exact ⟨b, (mem_lift m).2 hb, c, (mem_lift m).2 hc, hQ, hZ⟩
   · exact ⟨c, (mem_lift m).2 hc, b, (mem_lift m).2 hb, by rwa [pair_comm], by rwa [pair_comm]⟩
 
+omit [Fintype S] in
 private theorem dp_isAnchoredAt_lift_iff {q : QuartetTree R} (hq : #(q.taxa.image m) = 4)
     (A B C : Finset S) :
     IsAnchoredAt (lift m A) (lift m B) (lift m C) q ↔

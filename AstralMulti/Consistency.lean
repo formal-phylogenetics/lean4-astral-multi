@@ -206,6 +206,7 @@ individuals of those four species, one individual each, whose image is `p`. -/
 private def speciesWeight (m : R → S) (w : QuartetTree R → ℝ) (p : QuartetTree S) : ℝ :=
   ∑ q, if #(q.taxa.image m) = 4 ∧ speciesQuartet m q = p.val then w q else 0
 
+omit [Fintype S] [Fintype R] in
 /-- The image of a quartet tree of individuals of four species, as a quartet tree on the species,
 has the species of its individuals as taxa. -/
 private theorem taxa_eq_of_speciesQuartet_eq {m : R → S} {q : QuartetTree R}
@@ -315,7 +316,7 @@ private theorem speciesWeight_lt {m : R → S} (hm : Function.Surjective m) {p p
 /-- **The quartet trees on four species of the species tree are the most probable**, summed over the quartet trees of individuals of four species
 mapping to it, the probability of a quartet tree that the species tree displays exceeds that of each
 alternative, by `displayCF_lt_of_important` on each set of four individuals. -/
-private theorem speciesWeight_displayCF_lt {σ : SpeciesTree S} (hσ : σ.IsBinary) {m : R → S}
+private theorem speciesWeight_displayCF_lt {σ : SpeciesTree S} {m : R → S}
     (hm : Function.Surjective m) {p p' : QuartetTree S} (hp : Displays (unroot σ.clusters) p)
     (hp' : p' ∈ p.alternatives) :
     speciesWeight m (displayCF (σ.rootedDist m) unroot) p' <
@@ -439,7 +440,7 @@ private theorem ae_eventually_unique_max {σ : SpeciesTree S} (hσ : σ.IsBinary
     refine eventually_all.2 fun p => eventually_all.2 fun p' => ?_
     by_cases hp : Displays (unroot σ.clusters) p
     · by_cases hp' : p' ∈ p.alternatives
-      · have hlt := speciesWeight_displayCF_lt hσ hm hp hp'
+      · have hlt := speciesWeight_displayCF_lt hm hp hp'
         have hev := ((hlim p).sub (hlim p')).eventually (lt_mem_nhds (sub_pos.2 hlt))
         filter_upwards [hev, eventually_gt_atTop 0] with k hk hk0
         intro _ _

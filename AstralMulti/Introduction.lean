@@ -79,6 +79,7 @@ private theorem compatible_symm {X : Type*} [Fintype X] [DecidableEq X] {A B : F
   · exact Or.inr (Or.inr (Or.inl h.symm))
   · exact Or.inr (Or.inr (Or.inr (by rwa [union_comm])))
 
+omit [DecidableEq R] in
 /-- With two species or more, the individuals of one species are not all the individuals. -/
 private theorem lift_singleton_ne_univ (hm : Function.Surjective m) (hS : 2 ≤ Fintype.card S)
     (s : S) : lift m {s} ≠ univ := by
@@ -93,6 +94,7 @@ private theorem lift_mem_of_isConstrained (hm : Function.Surjective m) {U : Fins
     (hU : IsConstrained m U) (hS : 2 ≤ Fintype.card S) (s : S) : lift m {s} ∈ U :=
   Or.resolve_right (hU.2 s) (lift_singleton_ne_univ hm hS s)
 
+omit [Fintype S] in
 /-- **The sides of a constrained tree.** By compatibility with the individuals of each species, a
 side of a constrained tree is species-closed, or lies within a species, or its complement does. -/
 private theorem side_trichotomy {U : Finset (Finset R)} (hU : IsConstrained m U) {C : Finset R}
@@ -121,6 +123,7 @@ private theorem side_trichotomy {U : Finset (Finset R)} (hU : IsConstrained m U)
       · exact absurd h1 (mem_compl.1 hx)
   · exact Or.inl (huniv ▸ subset_univ C)
 
+omit [Fintype S] in
 /-- A species-closed set is compatible with a set within a species, or whose complement is. -/
 private theorem compatible_of_isSpeciesClosed {A B : Finset R} (hA : IsSpeciesClosed m A) {s : S}
     (hB : B ⊆ lift m {s} ∨ Bᶜ ⊆ lift m {s}) : A ⊆ B ∨ B ⊆ A ∨ Disjoint A B ∨ A ∪ B = univ := by
@@ -135,6 +138,7 @@ private theorem compatible_of_isSpeciesClosed {A B : Finset R} (hA : IsSpeciesCl
     by_contra hxB
     exact disjoint_left.1 h (hB (mem_compl.2 hxB)) hx
 
+omit [Fintype S] [DecidableEq R] in
 /-- A nonempty species-closed set within a species is that species. -/
 private theorem eq_lift_of_subset {C : Finset R} (hC : IsSpeciesClosed m C) (hne : C.Nonempty)
     {s : S} (h : C ⊆ lift m {s}) : C = lift m {s} := by
@@ -143,6 +147,7 @@ private theorem eq_lift_of_subset {C : Finset R} (hC : IsSpeciesClosed m C) (hne
   · obtain ⟨r, hr⟩ := hne
     exact absurd hr (disjoint_left.1 h' (h hr))
 
+omit [Fintype S] in
 /-- On individuals of distinct species, a species meets them in at most one. -/
 private theorem card_lift_inter_le_one {Q : Finset R} (hQ : Set.InjOn m Q) (s : S) :
     #(lift m {s} ∩ Q) ≤ 1 := by
@@ -150,6 +155,7 @@ private theorem card_lift_inter_le_one {Q : Finset R} (hQ : Set.InjOn m Q) (s : 
   simp only [mem_inter, mem_lift, mem_singleton] at ha hb
   exact hQ ha.2 hb.2 (ha.1.trans hb.1.symm)
 
+omit [Fintype S] in
 /-- A side of a constrained tree that meets four individuals of four species in two of them is
 species-closed. -/
 private theorem isSpeciesClosed_of_card_inter_eq_two {U : Finset (Finset R)}
@@ -167,6 +173,7 @@ private theorem isSpeciesClosed_of_card_inter_eq_two {U : Finset (Finset R)}
     rw [inter_comm] at h3
     omega
 
+omit [Fintype S] in
 /-- A set that meets four individuals in two of them is not species-closed when three of them are
 of one species. -/
 private theorem not_isSpeciesClosed_of_three_le {A Q : Finset R} {s : S} (hQ : #Q = 4)
@@ -182,6 +189,7 @@ private theorem not_isSpeciesClosed_of_three_le {A Q : Finset R} {s : S} (hQ : #
     rw [inter_comm] at h4
     omega
 
+omit [Fintype S] in
 /-- Individuals of fewer species than individuals include two of one species. -/
 private theorem exists_two_le_card_lift_inter {Q : Finset R} (h3 : #(Q.image m) < #Q) :
     ∃ s, 2 ≤ #(lift m {s} ∩ Q) := by
@@ -236,6 +244,7 @@ private theorem eq_empty_of_not_two_le {T : Finset (Finset S)} (hT : IsUnrootedT
     (hS : ¬ 2 ≤ Fintype.card S) : T = ∅ :=
   eq_empty_of_forall_notMem fun _ hA => hS (hT.two_le_card_of_mem hA)
 
+omit [Fintype S] in
 /-- The extended tree of the species tree of an unrooted tree `U` on the individuals has only
 sides of `U`: the species-closed sides of `U`, and the pendant sides. -/
 private theorem extend_collapse_subset {U : Finset (Finset R)} (hU : IsUnrootedTree U) :
@@ -248,6 +257,7 @@ private theorem extend_collapse_subset {U : Finset (Finset R)} (hU : IsUnrootedT
   · have hs := hU.isSplitFamily (two_le_card_of_ne_univ hne hnu)
     exact hs.compl_mem _ (hs.singleton_mem r)
 
+omit [Fintype S] in
 /-- On four individuals of four species, a constrained tree and the extended tree of its species
 tree induce the same topology. -/
 private theorem topologyOn_eq_extend_collapse {U : Finset (Finset R)} (hU : IsConstrained m U)
@@ -328,7 +338,7 @@ private theorem exists_isConstrained (hm : Function.Surjective m) {T : Finset (F
 
 end Sides
 
-set_option linter.unusedSectionVars false in
+omit [Fintype S] in
 /-- The quartet score of a species tree is the score of its extended tree. -/
 theorem quartetScore_eq_treeScore {k : ℕ} (L : Fin k → Finset R) (𝒯 : Fin k → Finset (Finset R))
     (T : Finset (Finset S)) : quartetScore m L 𝒯 T = treeScore L 𝒯 (extend m T) := by
