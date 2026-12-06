@@ -232,6 +232,181 @@ theorem around_semiTerminal {T : Finset (Finset S)} (hT : IsUnrootedTree T) {s :
         (mem_erase.1 hx).2⟩)
     omega
 
+/-- **The quartets around the semi-terminal branch** (`sec2.5:count`, Section 2.5: a quartet is
+"around" a branch "if each of its four leaves come from the subtree attached to one of the four
+branches adjacent to" it). The quartets around the edge `m⁻¹(s)` of the extended tree, drawing their
+taxa from distinct blocks of the multipartition at that edge (`Phylogenetics.multipartitionQuartets`),
+are the sets of two individuals of `s`, one of `m⁻¹(A)` and one of `m⁻¹(B)`. -/
+theorem aroundQuartets_eq_image_multipartitionQuartets (hm : Function.Surjective m)
+    {T : Finset (Finset S)} (hT : IsUnrootedTree T) {s : S} {A B : Finset S}
+    (hP : IsVertexPartition T {{s}, A, B}) :
+    aroundQuartets (lift m {s}) (lift m A) (lift m B) =
+      (multipartitionQuartets (extend m T) (lift m {s})).image QuartetTree.taxa := by
+  -- the blocks `{s}`, `A`, `B` are distinct, pairwise disjoint sides of `T` covering the species
+  have hsP : ({s} : Finset S) ∈ ({{s}, A, B} : Finset (Finset S)) := mem_insert_self _ _
+  have hAP : A ∈ ({{s}, A, B} : Finset (Finset S)) := mem_insert_of_mem (mem_insert_self _ _)
+  have hBP : B ∈ ({{s}, A, B} : Finset (Finset S)) :=
+    mem_insert_of_mem (mem_insert_of_mem (mem_singleton_self _))
+  have h3 := hP.three_le
+  have hsA : ({s} : Finset S) ≠ A := by
+    rintro rfl
+    rw [insert_idem] at h3
+    exact absurd (h3.trans card_le_two) (by omega)
+  have hsB : ({s} : Finset S) ≠ B := by
+    rintro rfl
+    rw [pair_comm, insert_idem] at h3
+    exact absurd (h3.trans card_le_two) (by omega)
+  have hAB' : A ≠ B := by
+    rintro rfl
+    rw [insert_eq_of_mem (mem_singleton_self A)] at h3
+    exact absurd (h3.trans card_le_two) (by omega)
+  have hsA' : s ∉ A := fun h =>
+    disjoint_left.1 (hP.pairwiseDisjoint _ hsP _ hAP hsA) (mem_singleton_self s) h
+  have hsB' : s ∉ B := fun h =>
+    disjoint_left.1 (hP.pairwiseDisjoint _ hsP _ hBP hsB) (mem_singleton_self s) h
+  have hAB : Disjoint A B := hP.pairwiseDisjoint _ hAP _ hBP hAB'
+  have hAT : A ∈ T := hP.mem _ hAP
+  have hBT : B ∈ T := hP.mem _ hBP
+  -- an individual not of `s` is of `A` or of `B`
+  have hcov : ∀ r, r ∉ lift m {s} → r ∈ lift m A ∨ r ∈ lift m B := by
+    intro r hr
+    obtain ⟨C, hC, hrC⟩ := hP.exists_mem_block (m r)
+    simp only [mem_insert, mem_singleton] at hC
+    rcases hC with rfl | rfl | rfl
+    · exact absurd ((mem_lift m).2 hrC) hr
+    · exact Or.inl ((mem_lift m).2 hrC)
+    · exact Or.inr ((mem_lift m).2 hrC)
+  have hLA : ∀ r, r ∈ lift m A → r ∉ lift m {s} := fun r hr hs => by
+    rw [mem_lift] at hr hs
+    rw [mem_singleton.1 hs] at hr
+    exact hsA' hr
+  have hLB : ∀ r, r ∈ lift m B → r ∉ lift m {s} := fun r hr hs => by
+    rw [mem_lift] at hr hs
+    rw [mem_singleton.1 hs] at hr
+    exact hsB' hr
+  -- a block other than `{s}` holds at most one taxon of a set around the branch
+  have hblock : ∀ {Q : Finset R}, #(Q ∩ lift m A) = 1 → #(Q ∩ lift m B) = 1 →
+      ∀ {A' : Finset S}, A' ∈ ({{s}, A, B} : Finset (Finset S)) →
+        A' = {s} ∨ #(Q ∩ lift m A') ≤ 1 := by
+    intro Q hQA hQB A' hA'
+    simp only [mem_insert, mem_singleton] at hA'
+    rcases hA' with h | h | h
+    · exact Or.inl h
+    · exact Or.inr (by rw [h, hQA])
+    · exact Or.inr (by rw [h, hQB])
+  ext Q
+  constructor
+  · intro hQ
+    rw [aroundQuartets, mem_filter, mem_powersetCard] at hQ
+    obtain ⟨⟨-, hQ4⟩, hQs, hQA, hQB⟩ := hQ
+    have h2 : #(lift m {s} ∩ Q) = 2 := by rwa [inter_comm]
+    have hc2 : #((lift m {s})ᶜ ∩ Q) = 2 := by
+      have := card_sdiff_add_card_inter Q (lift m {s})
+      rw [show (lift m {s})ᶜ ∩ Q = Q \ lift m {s} by ext x; simp [and_comm]]
+      omega
+    refine mem_image.2 ⟨quartetOfCherry Q (lift m {s} ∩ Q) hQ4 inter_subset_right h2, ?_,
+      quartetOfCherry_taxa _ _ _ _ _⟩
+    simp only [multipartitionQuartets, bipartitionQuartets, mem_filter, mem_univ, true_and,
+      quartetOfCherry_taxa, quartetOfCherry_val]
+    refine ⟨mem_insert_self _ _, ?_, ?_⟩
+    · -- no side strictly inside `m⁻¹(s)` holds the two individuals of `s`
+      rintro ⟨C, hC, hCL, hLC⟩
+      obtain ⟨-, ⟨E, -, rfl⟩ | ⟨r, rfl | rfl⟩⟩ := (mem_extend m).1 hC
+      · obtain ⟨x, hx⟩ := card_pos.1 (by omega : 0 < #(lift m {s} ∩ Q))
+        have hxE := (mem_lift m).1 (hLC hx)
+        rw [(mem_lift m).1 (mem_inter.1 hx).1 |> mem_singleton.1] at hxE
+        refine hCL.2 fun y hy => (mem_lift m).2 ?_
+        rw [mem_singleton.1 ((mem_lift m).1 hy)]
+        exact hxE
+      · have := card_le_card hLC
+        rw [card_singleton] at this
+        omega
+      · have hsub : (lift m {s})ᶜ ∩ Q ⊆ {r} := fun x hx => by
+          by_contra h
+          exact mem_compl.1 (mem_inter.1 hx).1 (hCL.1 (mem_compl.2 h))
+        have := card_le_card hsub
+        rw [card_singleton] at this
+        omega
+    · -- no side strictly inside the complement holds the other two individuals
+      rintro ⟨C, hC, hCL, hLC⟩
+      obtain ⟨-, ⟨E, hE, rfl⟩ | ⟨r, rfl | rfl⟩⟩ := (mem_extend m).1 hC
+      · rcases hP.edge_in_block E hE with ⟨A', hA', hEA'⟩ | ⟨A', hA', hEA'⟩
+        · rcases hblock hQA hQB hA' with rfl | h1
+          · obtain ⟨x, hx⟩ := card_pos.1 (by omega : 0 < #((lift m {s})ᶜ ∩ Q))
+            exact mem_compl.1 (mem_inter.1 hx).1 (lift_mono m hEA' (hLC hx))
+          · have : (lift m {s})ᶜ ∩ Q ⊆ Q ∩ lift m A' := fun x hx =>
+              mem_inter.2 ⟨(mem_inter.1 hx).2, lift_mono m hEA' (hLC hx)⟩
+            have := card_le_card this
+            omega
+        · rcases hblock hQA hQB hA' with rfl | h1
+          · refine hCL.2 fun x hx => (mem_lift m).2 ?_
+            by_contra h
+            exact mem_compl.1 hx ((mem_lift m).2 (hEA' (mem_compl.2 h)))
+          · have : lift m {s} ∩ Q ⊆ Q ∩ lift m A' := fun x hx => by
+              refine mem_inter.2 ⟨(mem_inter.1 hx).2,
+                (mem_lift m).2 (hEA' (mem_compl.2 fun h => ?_))⟩
+              exact mem_compl.1 (hCL.1 ((mem_lift m).2 h)) (mem_inter.1 hx).1
+            have := card_le_card this
+            omega
+      · have := card_le_card hLC
+        rw [card_singleton] at this
+        omega
+      · have hsub : lift m {s} ∩ Q ⊆ {r} := fun x hx => by
+          by_contra h
+          exact mem_compl.1 (hCL.1 (mem_compl.2 h)) (mem_inter.1 hx).1
+        have := card_le_card hsub
+        rw [card_singleton] at this
+        omega
+  · intro hQ
+    obtain ⟨q, hq, rfl⟩ := mem_image.1 hQ
+    simp only [multipartitionQuartets, bipartitionQuartets, mem_filter, mem_univ, true_and] at hq
+    obtain ⟨hqL, -, hq2⟩ := hq
+    have hQs : #(q.taxa ∩ lift m {s}) = 2 := by rw [inter_comm]; exact q.card_of_mem hqL
+    -- the two taxa of `q` off `m⁻¹(s)` are of `A` or `B`
+    have hsum : #(q.taxa ∩ lift m A) + #(q.taxa ∩ lift m B) = 2 := by
+      have hu : q.taxa \ lift m {s} = q.taxa ∩ lift m A ∪ q.taxa ∩ lift m B := by
+        ext x
+        simp only [mem_sdiff, mem_union, mem_inter]
+        constructor
+        · rintro ⟨hx, hxs⟩
+          rcases hcov x hxs with h | h
+          · exact Or.inl ⟨hx, h⟩
+          · exact Or.inr ⟨hx, h⟩
+        · rintro (⟨hx, h⟩ | ⟨hx, h⟩)
+          · exact ⟨hx, hLA x h⟩
+          · exact ⟨hx, hLB x h⟩
+      have hd : Disjoint (q.taxa ∩ lift m A) (q.taxa ∩ lift m B) :=
+        disjoint_left.2 fun x hxA hxB => disjoint_left.1 hAB ((mem_lift m).1 (mem_inter.1 hxA).2)
+          ((mem_lift m).1 (mem_inter.1 hxB).2)
+      have := card_sdiff_add_card_inter q.taxa (lift m {s})
+      rw [hu, card_union_of_disjoint hd, hQs, q.card_taxa] at this
+      omega
+    -- if both were of `A`, the side `m⁻¹(A)`, strictly inside the complement of `m⁻¹(s)`, would
+    -- hold them
+    have hno : ∀ {A' B' : Finset S}, A' ∈ T → B' ∈ T → s ∉ A' → s ∉ B' → Disjoint A' B' →
+        (∀ r, r ∉ lift m {s} → r ∈ lift m A' ∨ r ∈ lift m B') → #(q.taxa ∩ lift m B') ≠ 0 := by
+      intro A' B' hA'T hB'T hsA'' hsB'' hA'B' hcov' h0
+      apply hq2
+      refine ⟨lift m A', lift_mem_extend hm hA'T (hT.nonempty_of_mem hA'T)
+        (fun h => hsA'' (h ▸ mem_univ s)), ⟨fun x hx => mem_compl.2 fun hs => ?_, fun h => ?_⟩,
+        fun x hx => ?_⟩
+      · rw [mem_lift] at hx hs
+        rw [mem_singleton.1 hs] at hx
+        exact hsA'' hx
+      · obtain ⟨t, ht⟩ := hT.nonempty_of_mem hB'T
+        obtain ⟨y, rfl⟩ := hm t
+        have hy : y ∈ (lift m {s})ᶜ := mem_compl.2 fun hs => hsB'' (by
+          rw [← mem_singleton.1 ((mem_lift m).1 hs)]
+          exact ht)
+        exact disjoint_left.1 hA'B' ((mem_lift m).1 (h hy)) ht
+      · rcases hcov' x (mem_compl.1 (mem_inter.1 hx).1) with h | h
+        · exact h
+        · exact absurd (card_pos.2 ⟨x, mem_inter.2 ⟨(mem_inter.1 hx).2, h⟩⟩) (by omega)
+    have hA0 := hno hAT hBT hsA' hsB' hAB hcov
+    have hB0 := hno hBT hAT hsB' hsA' hAB.symm fun r hr => (hcov r hr).symm
+    rw [aroundQuartets, mem_filter, mem_powersetCard]
+    exact ⟨⟨subset_univ _, q.card_taxa⟩, hQs, by omega, by omega⟩
+
 /-- The quartets of the quadripartition of `i ∈ D` are quartets around the branch of `D`. -/
 theorem quadQuartets_subset {D X Y : Finset R} {i : R} (hi : i ∈ D) :
     quadQuartets D X Y i ⊆ aroundQuartets D X Y := by
