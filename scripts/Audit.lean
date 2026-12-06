@@ -12,6 +12,7 @@ import all AstralMulti.Background
 import all AstralMulti.BranchLength
 import all AstralMulti.Bridge
 import all AstralMulti.Consistency
+import all AstralMulti.DefaultMode
 import all AstralMulti.Defs
 import all AstralMulti.Evaluation
 import all AstralMulti.Examples
@@ -333,6 +334,7 @@ meta def paperResults : List (String × Name) :=
    ("Sec. 2.4, search space", ``AstralMulti.extendedSearchSpace_spec),
    ("Sec. 2.4, one round", ``AstralMulti.defaultRounds_of_le_one),
    ("Sec. 2.4, rounds", ``AstralMulti.defaultRounds_examples),
+   ("Sec. 2.4, default mode", ``AstralMulti.consistency_default),
    ("Sec. 2.5, terminal branches", ``AstralMulti.lift_singleton_mem_internalSides),
    ("Sec. 2.5, quartets around", ``AstralMulti.card_aroundQuartets),
    ("Sec. 2.5, around, path", ``AstralMulti.around_semiTerminal),
@@ -362,7 +364,8 @@ meta def solutionResults : List Name :=
    ``AstralMultiChallenge.dp_optimal, ``AstralMultiChallenge.card_dpAnchors_of_four,
    ``AstralMultiChallenge.dpAnchors_of_le_two, ``AstralMultiChallenge.card_dpAnchors_of_three,
    ``AstralMultiChallenge.dp_value, ``AstralMultiChallenge.not_forall_card_eq_d,
-   ``AstralMultiChallenge.consistency, ``AstralMultiChallenge.card_filter_mem_quadQuartets,
+   ``AstralMultiChallenge.consistency, ``AstralMultiChallenge.consistency_default,
+   ``AstralMultiChallenge.card_filter_mem_quadQuartets,
    ``AstralMultiChallenge.average_quadQuartets, ``AstralMultiChallenge.card_aroundQuartets,
    ``AstralMultiChallenge.mlLength_isMax, ``AstralMultiChallenge.isMax_quartetScore_iff,
    ``AstralMultiChallenge.fnRate_eq_nrfDistance, ``AstralMultiChallenge.defaultRounds_examples,

@@ -52,7 +52,9 @@ theorems are in the namespace `AstralMultiChallenge`.
   trivial quartets, plus the weight of the trivial quartets it counts.
 * `consistency` (Section 2.2): under the multispecies coalescent with several individuals per
   species, the probability that ASTRAL-multi returns the extended species tree, for every search
-  space holding it, tends to `1`.
+  space holding it, tends to `1`; `consistency_default` (Sections 2.2 and 2.4): the same with the
+  search space built from the greedy consensus of subsampled gene trees (`IsGreedyConsensus`,
+  `subsample`, `extendedSearchSpace`).
 * `card_aroundQuartets`, `card_filter_mem_quadQuartets`, `not_forall_card_eq_d`,
   `average_quadQuartets` (Section 2.5): there are `(d choose 2)|X||Y|` quartets around a
   semi-terminal branch; each lies in exactly two of the `d` quadripartitions, not in `d` of them as
@@ -431,6 +433,32 @@ def treeScore {k : ℕ} (L : Fin k → Finset R) (𝒯 : Fin k → Finset (Finse
 def IsConstrained (m : R → S) (U : Finset (Finset R)) : Prop :=
   IsBinaryTree U ∧ ∀ s, lift m {s} ∈ U ∨ lift m {s} = univ
 
+/-- The tree induced by `t` on the individuals `c(S)`, one per species, renamed by `m` (each `c s`
+becomes `s`). -/
+def subsample (c : S → R) (t : Finset (Finset R)) : Finset (Finset S) :=
+  (t.image fun A => univ.filter fun s => c s ∈ A).filter fun B => B.Nonempty ∧ B ≠ univ
+
+/-- The allowed clusters built from species trees `𝒮 j`: the sides of their extended trees that
+contain all or none of the individuals of each species. -/
+def extendedSearchSpace (m : R → S) {l : ℕ} (𝒮 : Fin l → Finset (Finset S)) : Finset (Finset R) :=
+  (univ.biUnion fun j => extend m (𝒮 j)).filter (IsSpeciesClosed m)
+
+/-- The number of the trees `𝒮 j` that have the side `A`. -/
+def sideCount {l : ℕ} (𝒮 : Fin l → Finset (Finset S)) (A : Finset S) : ℕ :=
+  #(univ.filter fun j => A ∈ 𝒮 j)
+
+/-- A step of the greedy consensus: the side `A` is added, with its complement, to the sides `acc`
+already added when it is compatible with each of them. -/
+def greedyStep (acc : Finset (Finset S)) (A : Finset S) : Finset (Finset S) :=
+  if ∀ B ∈ acc, A ⊆ B ∨ B ⊆ A ∨ Disjoint A B ∨ A ∪ B = univ then insert Aᶜ (insert A acc) else acc
+
+/-- The greedy consensus of the trees `𝒮 j` on the species: the sides of the trees, each once, in an
+order of nonincreasing frequency (ties broken by any order), each added with its complement when
+compatible with those already added. -/
+def IsGreedyConsensus {l : ℕ} (𝒮 : Fin l → Finset (Finset S)) (C : Finset (Finset S)) : Prop :=
+  ∃ ℓ : List (Finset S), ℓ.Nodup ∧ (∀ A, A ∈ ℓ ↔ ∃ j, A ∈ 𝒮 j) ∧
+    ℓ.Pairwise (fun A B => sideCount 𝒮 B ≤ sideCount 𝒮 A) ∧ C = ℓ.foldl greedyStep ∅
+
 end Individuals
 
 /-- The log-likelihood per gene of the length `d` of a branch, when a fraction `z` of the genes
@@ -491,6 +519,24 @@ theorem consistency {σ : SpeciesTree S} (hσ : σ.IsBinary) {m : R → S} (hm :
     {G : ℕ → Ω → Finset (Finset R)} (hG : IsMultiSample σ m P G) :
     Tendsto (fun k => P {ω | ∀ 𝒞 : Finset (Finset R), (∀ A ∈ 𝒞, IsSpeciesClosed m A) →
       (∀ A ∈ 𝒞, Aᶜ ∈ 𝒞) → (unroot σ.clusters).image (lift m) ⊆ 𝒞 →
+        (∃ U, IsMultiOutput (geneWeight (allLeaves R k) (geneTrees G k ω)) m 𝒞 U) ∧
+        ∀ U, IsMultiOutput (geneWeight (allLeaves R k) (geneTrees G k ω)) m 𝒞 U →
+          U = extend m (unroot σ.clusters)}) atTop (𝓝 1) := by
+  sorry
+
+/-- **Statistical consistency with the search space of Section 2.4** (Sections 2.2 and 2.4): for
+any choice of the subsampled individuals, any greedy consensus of the subsampled trees, and any
+search space that holds the species-closed sides of the extended consensus trees, keeps each species
+whole and is closed under complement. -/
+theorem consistency_default {σ : SpeciesTree S} (hσ : σ.IsBinary) {m : R → S}
+    (hm : Function.Surjective m) {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {G : ℕ → Ω → Finset (Finset R)} (hG : IsMultiSample σ m P G)
+    {r n : ℕ} (hr : 0 < r) (hn : 0 < n) :
+    Tendsto (fun k => P {ω | ∀ c : Fin k → Fin r → Fin n → S → R,
+      (∀ i j t s, m (c i j t s) = s) → ∀ C : Fin k → Fin r → Finset (Finset S),
+      (∀ i j, IsGreedyConsensus (fun t => subsample (c i j t) (geneTrees G k ω i)) (C i j)) →
+      ∀ 𝒞 : Finset (Finset R), (∀ A ∈ 𝒞, IsSpeciesClosed m A) → (∀ A ∈ 𝒞, Aᶜ ∈ 𝒞) →
+        extendedSearchSpace m (Function.uncurry C ∘ finProdFinEquiv.symm) ⊆ 𝒞 →
         (∃ U, IsMultiOutput (geneWeight (allLeaves R k) (geneTrees G k ω)) m 𝒞 U) ∧
         ∀ U, IsMultiOutput (geneWeight (allLeaves R k) (geneTrees G k ω)) m 𝒞 U →
           U = extend m (unroot σ.clusters)}) atTop (𝓝 1) := by

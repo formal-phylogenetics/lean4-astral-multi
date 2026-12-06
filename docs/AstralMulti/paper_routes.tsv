@@ -36,6 +36,8 @@ sec2.3:not-score:example	claim	0
 sec2.4:subsample	claim	0
 sec2.4:constraint	claim	0
 sec2.4:rounds	claim	0
+# Consistency with the search space of Section 2.4: the paper's "same argument" of Mirarab et al. 2014, whose Theorem 2 covers the default mode.
+sec2.4:default-consistency	claim	1	sec2.2:consistency,astral:thm2
 sec2.5:terminal-internal	claim	0
 sec2.5:count	claim	0
 sec2.5:d-times	claim	0

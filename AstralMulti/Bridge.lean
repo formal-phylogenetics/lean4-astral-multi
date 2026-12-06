@@ -7,6 +7,7 @@ public import AstralMulti.SearchSpace
 public import AstralMulti.Evaluation
 public import AstralMulti.Introduction
 public import AstralMulti.Examples
+public import AstralMulti.DefaultMode
 
 /-!
 # The Challenge's definitions agree with those of the library
@@ -251,6 +252,17 @@ theorem treeScore_eq {k : ℕ} (L : Fin k → Finset R) (𝒯 : Fin k → Finset
 omit [Fintype S] in
 theorem isConstrained_iff (m : R → S) (U : Finset (Finset R)) :
     IsConstrained m U ↔ AstralMulti.IsConstrained m U := Iff.rfl
+
+omit [Fintype R] in
+theorem subsample_eq (c : S → R) (t : Finset (Finset R)) :
+    subsample c t = AstralMulti.subsample c t := rfl
+
+omit [Fintype S] in
+theorem extendedSearchSpace_eq (m : R → S) {l : ℕ} (𝒮 : Fin l → Finset (Finset S)) :
+    extendedSearchSpace m 𝒮 = AstralMulti.extendedSearchSpace m 𝒮 := rfl
+
+theorem isGreedyConsensus_iff {l : ℕ} (𝒮 : Fin l → Finset (Finset S)) (C : Finset (Finset S)) :
+    IsGreedyConsensus 𝒮 C ↔ AstralMulti.IsGreedyConsensus 𝒮 C := Iff.rfl
 
 /-- The log-likelihood of the Challenge is that of Sayyari and Mirarab 2016. -/
 theorem logLik_eq (z d : ℝ) : logLik z d = External.SayyariMirarab2016.logLik z d := by

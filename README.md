@@ -11,7 +11,9 @@ clusters that keep each species whole and stops at single species. The paper arg
 optimizes the score and is statistically consistent under the multispecies coalescent with several
 individuals per species.
 
-Every mathematical claim of the paper is formalized and proved, by the paper's own arguments; the
+Every mathematical claim of the paper is formalized. Each is proved, by the paper's own argument
+where it gives one, except a count of Section 2.5 that is false and is refuted, with its correct
+form proved; the statements that need a condition the paper leaves out are proved with it. The
 results that the proofs take from other works are proved too. The paper belongs to the hub
 [lean4-phylo-species-tree](https://github.com/formal-phylogenetics/lean4-phylo-species-tree), in
 the collection rooted at
@@ -22,9 +24,9 @@ the collection rooted at
 | Part of the paper | Status |
 | --- | --- |
 | Section 2.2: the extended tree, the quartet score (2), trivial and important quartets | Proved; the score follows Eq. (2), which differs from Section 2.1's on unresolved restrictions by a constant (E2) |
-| Section 2.2: statistical consistency | Proved, for a binary species tree (E5) and every search space that holds it |
+| Section 2.2: statistical consistency | Proved, for a binary species tree (E5), for every search space that holds it and for the search space of Section 2.4 |
 | Section 2.3: the dynamic program, how often it counts each quartet, its optimality and its value | Proved |
-| Section 2.4: the search space, the default number of rounds | Proved; the pendant bipartitions of the individuals must be left out of `X` (E7) |
+| Section 2.4: the search space, the default number of rounds | Proved, with the species-closed sides of the extended consensus trees (E7) |
 | Section 2.5: terminal branches, the quartets around them, the quadripartitions, the ML length | Proved; each quartet is counted twice, not `d` times (E10); the ML formula needs `z ≥ 1/3` (E11) |
 | Section 1: the equivalence with monophyly-constrained trees on the individuals | Proved, for the quartet score (E1) |
 | Section 3.4: FN rate and NRF, semi-terminal branches | Proved |
@@ -40,6 +42,7 @@ The theorems marked ✓ are compared with their statements in the Challenge
 | --- | --- | --- |
 | Section 2.2 ✓ | [`AstralMulti.isImportant_iff`](AstralMulti/QuartetScore.lean#L448), [`AstralMulti.isTrivial_iff`](AstralMulti/QuartetScore.lean#L460) | A set of four individuals is important exactly when they are of four species, and trivial otherwise. |
 | Section 2.2 ✓ | [`AstralMulti.consistency`](AstralMulti/Consistency.lean#L490) | For a binary species tree and independent gene trees under the multispecies coalescent with the individuals sampled through `m`, the probability that ASTRAL-multi returns the extended species tree, for every search space that respects the species and holds its bipartitions, tends to 1. |
+| Sections 2.2, 2.4 ✓ | [`AstralMulti.consistency_default`](AstralMulti/DefaultMode.lean#L337) | The same with the search space of Section 2.4, built from the greedy consensus of subsampled gene trees, for any choice of the subsamples and any rule for breaking ties. |
 | Section 2.2 | [`AstralMulti.displayCF_lt_of_important`](AstralMulti/Consistency.lean#L132) | On an important quartet, the species tree's topology is strictly the most probable. |
 | Section 2.3 ✓ | [`AstralMulti.dp_optimal`](AstralMulti/Recursion.lean#L1227) | With allowed clusters that keep each species whole, ASTRAL-multi returns the extended tree of a binary species tree of largest quartet score among those drawing from them. |
 | Section 2.3 ✓ | [`AstralMulti.card_dpAnchors_of_four`](AstralMulti/Recursion.lean#L1074), [`AstralMulti.dpAnchors_of_le_two`](AstralMulti/Recursion.lean#L1090), [`AstralMulti.card_dpAnchors_of_three`](AstralMulti/Recursion.lean#L1120) | An important quartet is counted twice, a quartet of at most two species never, a trivial quartet `a₁a₂\|bc` of three species once. |
@@ -50,26 +53,25 @@ The theorems marked ✓ are compared with their statements in the Challenge
 | Section 3.4 ✓ | [`AstralMulti.fnRate_eq_nrfDistance`](AstralMulti/Evaluation.lean#L90) | For binary trees the FN rate is the normalized Robinson–Foulds distance. |
 | Section 2.4 ✓ | [`AstralMulti.defaultRounds_examples`](AstralMulti/SearchSpace.lean#L216) | 4, 5, 6 and 7 rounds for 5, 10, 20 and 40 individuals. |
 
-The Challenge also compares [`AstralMultiChallenge.exists_isMultiSample`](palomar/AstralMulti/Challenge.lean#L574) (samples exist),
-[`AstralMultiChallenge.rootedDist_two_individuals`](palomar/AstralMulti/Challenge.lean#L583) (two individuals of a species with pendant length
+The Challenge also compares [`AstralMultiChallenge.exists_isMultiSample`](palomar/AstralMulti/Challenge.lean#L620) (samples exist),
+[`AstralMultiChallenge.rootedDist_two_individuals`](palomar/AstralMulti/Challenge.lean#L629) (two individuals of a species with pendant length
 `t` coalesce first with probability `1 - (2/3) e^{-t}`) and
-[`AstralMultiChallenge.returns_of_forall_eq_extend`](palomar/AstralMulti/Challenge.lean#L590) (if every gene tree is the extended tree of a
+[`AstralMultiChallenge.returns_of_forall_eq_extend`](palomar/AstralMulti/Challenge.lean#L636) (if every gene tree is the extended tree of a
 binary species tree, ASTRAL-multi returns it), which tie the Challenge's definitions to known values.
 
 ## What the audit found
 
 | | Finding |
 | --- | --- |
-| E10 | "We have counted each quartet exactly `d` times, so we divide the sum by `d`" (Section 2.5): each quartet around a terminal branch is in two of the `d` quadripartitions; averaging the `d` proportions, as ASTRAL's code does, gives the right value. |
-| E7 | `X` "will include all bipartitions" of the extended trees (Section 2.4): their pendant bipartitions split species, against constraint (i) of the dynamic program, which then can split a species. |
+| E10 | "We have counted each quartet exactly `d` times, so we divide the sum by `d`" (Section 2.5): each quartet around a terminal branch is in two of the `d` quadripartitions; averaging the `d` proportions, as ASTRAL's code does, gives the right value when every individual of the species is in each gene tree. |
 | E12 | Fig. 1's unrooted panel has the split `AB \| CD`, its rooted tree `AD \| BC`; the example `{1, 2, 5, 9}` holds for the unrooted panel only. |
-| E5, E9, E11 | Consistency needs a binary species tree; a terminal branch is internal in the extended tree with two individuals outside its species; the ML formula needs `z ≥ 1/3`. |
-| E3 | The identity of the coalescent processes attributed to Corollary 10 of Allman et al. 2011b is a step of its proof, for at most two individuals; it holds for any number, and is proved here. |
-| E1, E4, E6 | The monophyly equivalence, the consistency argument "by the same argument" and the count of three-species quartets leave steps unargued; all hold. |
-| E2, E8 | Sections 2.1 and 2.2 define the score differently on unresolved quartets, by a constant; ASTRAL's code computes the default rounds from the mean number of individuals, the paper from the maximum. |
+| E5, E9, E11 | Consistency needs a binary species tree; a terminal branch is internal in the extended tree for a species with two individuals and two individuals outside it; the ML formula needs `z ≥ 1/3`. |
+| E3 | The identity of the coalescent processes attributed to Corollary 10 of Allman et al. 2011b is a step of its proof, for at most two individuals; Allman et al. 2011a assert it for any number; it holds, and is proved here. |
+| E1, E4, E6, E7 | The monophyly equivalence, the consistency argument "by the same argument", the count of three-species quartets and the wording of `X` leave steps unargued or imprecise; all hold. |
+| E2, E8 | Sections 2.1 and 2.2 define the score differently on unresolved quartets, by a quantity the same for all binary species trees; ASTRAL's code computes the default rounds from the mean number of individuals, the paper from the maximum. |
 
 The full list is in [REPORT.md](docs/AstralMulti/REPORT.md). Every formal proof follows the paper's
-argument; the route check records five uses of results that the paper leaves implicit or that the
+argument; the route check records the uses of results that the paper leaves implicit or that the
 representation makes direct ([REPORT.md](docs/AstralMulti/REPORT.md), Section 7).
 
 ## Trust
@@ -83,8 +85,8 @@ representation makes direct ([REPORT.md](docs/AstralMulti/REPORT.md), Section 7)
   paper's proof cites ([`docs/AstralMulti/paper_routes.tsv`](docs/AstralMulti/paper_routes.tsv),
   written from the text, since the paper has no TeX source).
 - Comparator accepts the Solution under the Lean and NanoDa kernels.
-- AI agents reviewed the statements against the paper before the proofs, and the proofs against the
-  paper's arguments afterwards. No person has reviewed the formalization yet.
+- AI agents have reviewed the statements and the proofs against the paper
+  ([CREDITS.md](docs/AstralMulti/CREDITS.md)); no person has reviewed the formalization yet.
 
 ## Dependencies
 
@@ -126,7 +128,7 @@ libraries: build them first (`lake build Phylogenetics PhyloSpeciesTree Astral A
 
 | Path | Holds |
 | --- | --- |
-| [`AstralMulti/`](AstralMulti) | The paper's results: the model and the extended tree, the quartet score (Section 2.2), the dynamic program (2.3), consistency (2.2), the search space (2.4), branch lengths (2.5), the background (2.1), the introduction (1), the evaluation (3.4), Fig. 1, the compared examples |
+| [`AstralMulti/`](AstralMulti) | The paper's results: the model and the extended tree, the quartet score (Section 2.2), the dynamic program (2.3), consistency (2.2), the search space and consistency with it (2.4), branch lengths (2.5), the background (2.1), the introduction (1), the evaluation (3.4), Fig. 1, the compared examples |
 | [`AstralMulti/External/`](AstralMulti/External) | The results the paper takes from other works, proved ([README](AstralMulti/External/README.md)) |
 | [`AstralMulti/Defs.lean`](AstralMulti/Defs.lean), [`AstralMulti/Bridge.lean`](AstralMulti/Bridge.lean) | The Challenge's definitions in Mathlib's vocabulary, and their agreement with the library's |
 | [`palomar/AstralMulti/`](palomar/AstralMulti) | The Palomar submission |
@@ -135,7 +137,7 @@ libraries: build them first (`lake build Phylogenetics PhyloSpeciesTree Astral A
 
 ## Related work and credits
 
-- The extended species tree is Allman, Degnan and Rhodes's (2011a, 2011b); the consistency of
+- The extended species tree is Allman, Degnan and Rhodes's (2011a); the consistency of
   ASTRAL-multi was later proved under gene duplication and loss (Legried et al. 2021) and DLCoal
   (Markin and Eulenstein 2021; Hill, Legried, Roch 2022), on the paper's account of trivial quartets.
   The paper's place in the literature, and what could come next:

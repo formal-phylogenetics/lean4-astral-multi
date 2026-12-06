@@ -11,8 +11,13 @@ distribution of unrooted gene trees under the coalescent*, J. Math. Biol. 62 (20
 of Corollary 10: "a coalescent process on the extended species tree with one sample per leaf leads
 to exactly the same distribution of topological gene trees as the multiple-sample process on the
 original species tree". Allman et al. use it after marginalizing to at most two lineages per taxon,
-so that their extended tree is binary; Rabiee et al. 2019 (Section 2.2) use it for any number of
-individuals per species, with a polytomy under each species.
+so that their extended tree is binary. Their earlier paper (E. S. Allman, J. H. Degnan,
+J. A. Rhodes, *Determining species tree topologies from clade probabilities under the coalescent*,
+J. Theor. Biol. 289 (2011) 96-106, Section 2) defines the extended tree with a polytomy under each
+taxon and asserts the identity for any number of lineages ("One readily checks that the probability
+of such a gene tree under the multispecies coalescent on the extended species tree is exactly the
+same as the probability of the gene tree under a multiple individual sampling scheme"); Rabiee et
+al. 2019 (Section 2.2) use it in that form.
 
 `Phylogenetics.SpeciesTree.extend` builds the extended tree for any sampling map, polytomies
 included; `Phylogenetics.SpeciesTree.rootedDist_extend` proves the identity with at most two

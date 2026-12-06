@@ -10,6 +10,7 @@
     "AstralMultiChallenge.card_dpAnchors_of_three",
     "AstralMultiChallenge.dp_value",
     "AstralMultiChallenge.consistency",
+    "AstralMultiChallenge.consistency_default",
     "AstralMultiChallenge.card_filter_mem_quadQuartets",
     "AstralMultiChallenge.not_forall_card_eq_d",
     "AstralMultiChallenge.average_quadQuartets",

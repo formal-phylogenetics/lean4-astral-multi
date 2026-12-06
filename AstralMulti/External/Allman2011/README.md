@@ -3,14 +3,17 @@
 E. S. Allman, J. H. Degnan, J. A. Rhodes, *Identifying the rooted species tree from the
 distribution of unrooted gene trees under the coalescent*, J. Math. Biol. 62 (2011) 833-862,
 [doi:10.1007/s00285-010-0355-7](https://doi.org/10.1007/s00285-010-0355-7). Rabiee et al. cite it
-as Allman et al. (2011b).
+as Allman et al. (2011b). The extended tree with a polytomy under each taxon is defined in their
+*Determining species tree topologies from clade probabilities under the coalescent*, J. Theor.
+Biol. 289 (2011) 96-106, Section 2 (Allman et al. 2011a), which asserts the identity below for any
+number of lineages, without proof.
 
 ## The statements
 
-- [`External.Allman2011.rootedDist_extend`](Extend.lean#L316) ([`Extend.lean`](Extend.lean)): the multispecies coalescent with the
+- [`External.Allman2011.rootedDist_extend`](Extend.lean#L321) ([`Extend.lean`](Extend.lean)): the multispecies coalescent with the
   lineages `L` sampled through a surjection `s : L → X` is the coalescent with one lineage per leaf
   on the extended species tree, which has the lineages of each taxon as a polytomy under its leaf.
-  [`External.Allman2011.unrootedDist_extend`](Extend.lean#L323): the same for unrooted gene trees.
+  [`External.Allman2011.unrootedDist_extend`](Extend.lean#L328): the same for unrooted gene trees.
 - [`External.Allman2011.four_unrootedDist_of_mem`](FourTaxa.lean#L35), `four_unrootedDist_of_ne`, `unrootedLength_pos`
   ([`FourTaxa.lean`](FourTaxa.lean), Sections 4.1 and 5 of the source): on four taxa, with an internal edge of
   length `t > 0`, the unrooted gene tree that matches it has probability `1 - (2/3) e^{-t}`, and each
@@ -32,7 +35,7 @@ species (Lemma 5, which the paper does not cite) and applies the four-taxon prob
 Corollary 10 of the source is an identifiability statement; the identity of distributions is a step
 of its proof, made after "marginalizing over any additional individuals", with at most two lineages
 per taxon, so that the extended tree is binary. The paper uses it for any number of individuals,
-with polytomies.
+with polytomies, the form that Allman et al. 2011a assert.
 
 ## The proofs
 

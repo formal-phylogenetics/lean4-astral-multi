@@ -71,6 +71,27 @@ theorem consistency {σ : SpeciesTree S} (hσ : σ.IsBinary) {m : R → S} (hm :
   simp only [isMultiOutput_iff]
   exact h
 
+/-- **Statistical consistency with the search space of Section 2.4** (Sections 2.2 and 2.4): for
+any choice of the subsampled individuals, any greedy consensus of the subsampled trees, and any
+search space that holds the species-closed sides of the extended consensus trees, keeps each species
+whole and is closed under complement. -/
+theorem consistency_default {σ : SpeciesTree S} (hσ : σ.IsBinary) {m : R → S}
+    (hm : Function.Surjective m) {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {G : ℕ → Ω → Finset (Finset R)} (hG : IsMultiSample σ m P G)
+    {r n : ℕ} (hr : 0 < r) (hn : 0 < n) :
+    Tendsto (fun k => P {ω | ∀ c : Fin k → Fin r → Fin n → S → R,
+      (∀ i j t s, m (c i j t s) = s) → ∀ C : Fin k → Fin r → Finset (Finset S),
+      (∀ i j, IsGreedyConsensus (fun t => subsample (c i j t) (geneTrees G k ω i)) (C i j)) →
+      ∀ 𝒞 : Finset (Finset R), (∀ A ∈ 𝒞, IsSpeciesClosed m A) → (∀ A ∈ 𝒞, Aᶜ ∈ 𝒞) →
+        extendedSearchSpace m (Function.uncurry C ∘ finProdFinEquiv.symm) ⊆ 𝒞 →
+        (∃ U, IsMultiOutput (geneWeight (allLeaves R k) (geneTrees G k ω)) m 𝒞 U) ∧
+        ∀ U, IsMultiOutput (geneWeight (allLeaves R k) (geneTrees G k ω)) m 𝒞 U →
+          U = extend m (unroot σ.clusters)}) atTop (𝓝 1) := by
+  have h := AstralMulti.consistency_default (σ := σ.toRoot) ((SpeciesTree.isBinary_toRoot σ).2 hσ)
+    hm ((isMultiSample_iff σ m P G).1 hG) hr hn
+  simp only [isMultiOutput_iff]
+  exact h
+
 /-- **Each quartet around a semi-terminal branch lies in exactly two quadripartitions**
 (Section 2.5). -/
 theorem card_filter_mem_quadQuartets {D X Y Q : Finset R} (hQ : Q ∈ aroundQuartets D X Y) :
