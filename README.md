@@ -1,5 +1,7 @@
 # ASTRAL-multi (Rabiee, Sayyari, Mirarab 2019), in Lean
 
+[![Lean Action CI](https://github.com/formal-phylogenetics/lean4-astral-multi/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/formal-phylogenetics/lean4-astral-multi/actions/workflows/lean_action_ci.yml)
+
 This repository is a Lean 4 formalization of Maryam Rabiee, Erfan Sayyari and Siavash Mirarab
 (2019), "Multi-allele species reconstruction using ASTRAL", Molecular Phylogenetics and Evolution
 130, 286–296, [doi:10.1016/j.ympev.2018.10.033](https://doi.org/10.1016/j.ympev.2018.10.033).
