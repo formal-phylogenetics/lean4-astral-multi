@@ -418,7 +418,12 @@ Every proof uses the results that the paper's proof cites, except the difference
 - The experiments and their findings (Sections 3, 4 and 5), but for the claims of Section 3.4 that are
   mathematical (the FN rate and the semi-terminal branches).
 - The algorithmic descriptions without a mathematical claim: ASTRAL-III's heuristics that add to `X`
-  and the similarity matrix of pairs of species (Algorithm S1 of the supplement). What the paper
+  and the similarity matrix of pairs of species (Algorithm S1 of the supplement). The paper's text
+  defines that matrix as the average of the similarities of the pairs of individuals of each pair of
+  species; Algorithm S1 as printed adds `GS[s(i), s(j)]` to `S[i, j]` for individuals `i, j`, where
+  the average adds `GS[i, j]` to `S[s(i), s(j)]`, and writes `S[i, j]/D[i] × D[j]` for the division
+  by `D[i] D[j]`. The supplement's other contents are tables, figures and the simulation procedure
+  (Appendix B), with no mathematical claim. What the paper
   relies on is formalized: the subsampled trees are trees on the species
   ([`AstralMulti.isUnrootedTree_subsample`](../../AstralMulti/SearchSpace.lean#L97)), the extended trees respect the species (E7), and
   consistency holds whatever the heuristics add that keeps each species whole.
