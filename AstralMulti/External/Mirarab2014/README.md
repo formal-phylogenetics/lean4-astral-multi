@@ -24,9 +24,9 @@ to argue that ASTRAL is statistically consistent" (Theorem 2's argument).
 
 ## The proofs
 
-`lemma1_rooted` is [`Phylogenetics.IsHierarchy.card_filter_isAnchorOf`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/Tree/AstralDP.lean#L427) of lean4-phylogenetics, the rooted
-form of lean4-astral's [`Astral.lemma1`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Tripartitions.lean#L167). The steps of Theorem 2 are the theorems
-[`Astral.ae_tendsto_freq`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L45) and [`Astral.tendsto_measure_of_ae_eventually`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L117) of lean4-astral. The other
+`lemma1_rooted` is [`Phylogenetics.IsHierarchy.card_filter_isAnchorOf`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/AstralDP.lean#L427) of lean4-phylogenetics, the rooted
+form of lean4-astral's [`Astral.lemma1`](https://github.com/formal-phylogenetics/lean4-astral/blob/453397afa0eefdaa97c90135fdc6456ec14335ce/Astral/Approach/Tripartitions.lean#L167). The steps of Theorem 2 are the theorems
+[`Astral.ae_tendsto_freq`](https://github.com/formal-phylogenetics/lean4-astral/blob/453397afa0eefdaa97c90135fdc6456ec14335ce/Astral/Approach/Theorem2.lean#L45) and [`Astral.tendsto_measure_of_ae_eventually`](https://github.com/formal-phylogenetics/lean4-astral/blob/453397afa0eefdaa97c90135fdc6456ec14335ce/Astral/Approach/Theorem2.lean#L117) of lean4-astral. The other
 steps of that argument, the margins and the unique maximum, are made for the grouped weights of the
 quartet trees of individuals in [`AstralMulti/Consistency.lean`](../../Consistency.lean) (the margin argument of
-[`Astral.score_lt_of_margin`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L179) for arbitrary weights, there as a private lemma).
+[`Astral.score_lt_of_margin`](https://github.com/formal-phylogenetics/lean4-astral/blob/453397afa0eefdaa97c90135fdc6456ec14335ce/Astral/Approach/Theorem2.lean#L179) for arbitrary weights, there as a private lemma).
