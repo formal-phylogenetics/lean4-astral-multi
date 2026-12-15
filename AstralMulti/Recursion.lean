@@ -2,6 +2,8 @@ module
 
 public import AstralMulti.QuartetScore
 import AstralMulti.External.Mirarab2014.Lemma1
+import Phylogenetics.ForMathlib.Data.Finset.Basic
+import Phylogenetics.Tree.GeneTree.AnchorNode
 
 /-!
 # The dynamic program for multi-individual datasets
@@ -130,35 +132,13 @@ def threeWeight (m : R → S) (w : QuartetTree R → ℝ) : ℝ :=
 
 variable (m : R → S)
 
-omit [Fintype R] in
-/-- Two pairs that are equal have the same elements, in some order. -/
-private theorem dp_eq_or_eq_of_pair_eq {x y a b : R} (h : ({x, y} : Finset R) = {a, b}) :
-    (x = a ∧ y = b) ∨ (x = b ∧ y = a) := by
-  have := congrArg (fun s : Finset R => (s : Set R)) h
-  simp only [coe_pair] at this
-  exact Set.pair_eq_pair_iff.1 this
-
 /-- A property of the values of a permutation of `Fin 3` at `0, 1, 2` holds for some permutation
 exactly when it holds for one of the six arrangements of `0, 1, 2`. -/
 private theorem dp_exists_perm_iff (P : Fin 3 → Fin 3 → Fin 3 → Prop) :
     (∃ σ : Equiv.Perm (Fin 3), P (σ 0) (σ 1) (σ 2)) ↔
       P 0 1 2 ∨ P 1 0 2 ∨ P 1 2 0 ∨ P 2 1 0 ∨ P 2 0 1 ∨ P 0 2 1 := by
-  have hperm : ∀ σ : Equiv.Perm (Fin 3), (σ 0 = 0 ∧ σ 1 = 1 ∧ σ 2 = 2) ∨
-      (σ 0 = 1 ∧ σ 1 = 0 ∧ σ 2 = 2) ∨ (σ 0 = 1 ∧ σ 1 = 2 ∧ σ 2 = 0) ∨
-      (σ 0 = 2 ∧ σ 1 = 1 ∧ σ 2 = 0) ∨ (σ 0 = 2 ∧ σ 1 = 0 ∧ σ 2 = 1) ∨
-      (σ 0 = 0 ∧ σ 1 = 2 ∧ σ 2 = 1) := by decide
-  have hex : ∀ i j k : Fin 3, i ≠ j → i ≠ k → j ≠ k →
-      ∃ σ : Equiv.Perm (Fin 3), σ 0 = i ∧ σ 1 = j ∧ σ 2 = k := by decide
-  constructor
-  · rintro ⟨σ, hσ⟩
-    rcases hperm σ with ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ |
-      ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ <;> rw [h0, h1, h2] at hσ <;> simp only [hσ, true_or, or_true]
-  · have key : ∀ i j k : Fin 3, i ≠ j → i ≠ k → j ≠ k → P i j k →
-        ∃ σ : Equiv.Perm (Fin 3), P (σ 0) (σ 1) (σ 2) := by
-      intro i j k hij hik hjk hP
-      obtain ⟨σ, h0, h1, h2⟩ := hex i j k hij hik hjk
-      exact ⟨σ, by rwa [h0, h1, h2]⟩
-    rintro (h | h | h | h | h | h) <;> exact key _ _ _ (by decide) (by decide) (by decide) h
+  rw [exists_perm_fin_three]
+  tauto
 
 omit [Fintype R] in
 /-- **The counting rule** (`sec2.3:count-rule`, Section 2.3: "A gene tree quartet topology `ab/cd` is
@@ -172,7 +152,7 @@ theorem isAnchoredAt_quartetTree_iff {a b c d : R} (h : #({a, b, c, d} : Finset 
             d ∈ ![X, Y, Z] (σ 2)) ∨
           (c ∈ ![X, Y, Z] (σ 0) ∧ d ∈ ![X, Y, Z] (σ 1) ∧ a ∈ ![X, Y, Z] (σ 2) ∧
             b ∈ ![X, Y, Z] (σ 2)) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hsdab : ({a, b, c, d} : Finset R) \ {a, b} = {c, d} := by
     ext x
     simp only [mem_sdiff, mem_insert, mem_singleton]
@@ -205,14 +185,14 @@ theorem isAnchoredAt_quartetTree_iff {a b c d : R} (h : #({a, b, c, d} : Finset 
       · rw [hxy, hsdab] at hsub
         have hc := hsub (mem_insert_self c {d})
         have hd := hsub (mem_insert_of_mem (mem_singleton_self d))
-        rcases dp_eq_or_eq_of_pair_eq hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        rcases Finset.pair_eq_pair_iff.1 hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
         · exact Or.inl (Or.inl ⟨hx, hy, hc, hd⟩)
         · exact Or.inr (Or.inl ⟨hy, hx, hc, hd⟩)
       · rw [mem_singleton] at hxy
         rw [hxy, hsdcd] at hsub
         have ha := hsub (mem_insert_self a {b})
         have hb := hsub (mem_insert_of_mem (mem_singleton_self b))
-        rcases dp_eq_or_eq_of_pair_eq hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        rcases Finset.pair_eq_pair_iff.1 hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
         · exact Or.inl (Or.inr ⟨hx, hy, ha, hb⟩)
         · exact Or.inr (Or.inr ⟨hy, hx, ha, hb⟩)
     · have hcdm : ({c, d} : Finset R) ∈ ({{a, b}, {c, d}} : Finset (Finset R)) :=
@@ -247,96 +227,6 @@ theorem isSpeciesClosed_parts {𝒞 : Finset (Finset R)} (h𝒞 : ∀ A ∈ 𝒞
   exact ⟨h𝒞 A hA𝒞, h𝒞 _ hCA, hC.compl⟩
 
 /-! ### Rooted species trees and the recursion -/
-
-section ClusterTree
-
-variable {X : Type*} [Fintype X] [DecidableEq X] {𝒞' : Finset (Finset X)}
-
-private theorem dp_childClusters_eq_of_forall {F F' : Finset (Finset X)} {U : Finset X}
-    (hF' : F' ⊆ F) (h : ∀ V ∈ F, V ⊂ U → V ∈ F') : childClusters F U = childClusters F' U := by
-  ext V
-  simp only [mem_childClusters]
-  constructor
-  · rintro ⟨hV, hVU, hmax⟩
-    exact ⟨h V hV hVU, hVU, fun C hC => hmax C (hF' hC)⟩
-  · rintro ⟨hV, hVU, hmax⟩
-    exact ⟨hF' hV, hVU, fun C hC hVC hCU => hmax C (h C hC hCU) hVC hCU⟩
-
-omit [Fintype X] in
-private theorem dp_ssubset_union_left_of {A B : Finset X} (hB : B.Nonempty) (hAB : Disjoint A B) :
-    A ⊂ A ∪ B := by
-  obtain ⟨x, hx⟩ := hB
-  exact (ssubset_iff_of_subset subset_union_left).2
-    ⟨x, mem_union_right _ hx, fun hxA => disjoint_left.1 hAB hxA hx⟩
-
-/-- Below a node of the left subtree, a tree and its left subtree have the same children. -/
-private theorem dp_childClusters_insert_left {A B T : Finset X} {FA FB : Finset (Finset X)}
-    (hFA : IsBinaryClusterTree 𝒞' A FA) (hFB : IsBinaryClusterTree 𝒞' B FB) (hAB : Disjoint A B)
-    (hT : A ⊆ T) {U : Finset X} (hU : U ∈ FA) :
-    childClusters (insert T (FA ∪ FB)) U = childClusters FA U := by
-  refine dp_childClusters_eq_of_forall
-    (fun V hV => mem_insert_of_mem (mem_union_left _ hV)) fun V hV hVU => ?_
-  have hUA := hFA.subset U hU
-  rcases mem_insert.1 hV with rfl | hV
-  · exact absurd (hVU.trans_subset hUA) (not_ssubset_of_subset hT)
-  · rcases mem_union.1 hV with hV | hV
-    · exact hV
-    · obtain ⟨x, hx⟩ := hFB.nonempty V hV
-      exact absurd (hFB.subset V hV hx) (disjoint_left.1 hAB (hUA (hVU.subset hx)))
-
-/-- Below a node of the right subtree, a tree and its right subtree have the same children. -/
-private theorem dp_childClusters_insert_right {A B T : Finset X} {FA FB : Finset (Finset X)}
-    (hFA : IsBinaryClusterTree 𝒞' A FA) (hFB : IsBinaryClusterTree 𝒞' B FB) (hAB : Disjoint A B)
-    (hT : B ⊆ T) {U : Finset X} (hU : U ∈ FB) :
-    childClusters (insert T (FA ∪ FB)) U = childClusters FB U := by
-  rw [union_comm FA FB]
-  exact dp_childClusters_insert_left hFB hFA hAB.symm hT hU
-
-/-- The children of the root of a tree are the roots of its two subtrees. -/
-private theorem dp_childClusters_node {A B : Finset X} {FA FB : Finset (Finset X)}
-    (hFA : IsBinaryClusterTree 𝒞' A FA) (hFB : IsBinaryClusterTree 𝒞' B FB) (hAB : Disjoint A B) :
-    childClusters (insert (A ∪ B) (FA ∪ FB)) (A ∪ B) = {A, B} := by
-  have hAne := hFA.nonempty A hFA.self_mem
-  have hBne := hFB.nonempty B hFB.self_mem
-  have hAT := dp_ssubset_union_left_of hBne hAB
-  have hBT : B ⊂ A ∪ B := union_comm A B ▸ dp_ssubset_union_left_of hAne hAB.symm
-  have hAm : A ∈ insert (A ∪ B) (FA ∪ FB) := mem_insert_of_mem (mem_union_left _ hFA.self_mem)
-  have hBm : B ∈ insert (A ∪ B) (FA ∪ FB) := mem_insert_of_mem (mem_union_right _ hFB.self_mem)
-  ext V
-  rw [mem_childClusters]
-  constructor
-  · rintro ⟨hV, hVT, hmax⟩
-    rcases mem_insert.1 hV with rfl | hV
-    · exact absurd hVT (ssubset_irrefl _)
-    · rcases mem_union.1 hV with hV | hV
-      · have hVA : V = A := by
-          by_contra hne
-          exact hmax A hAm (ssubset_of_subset_of_ne (hFA.subset V hV) hne) hAT
-        simp [hVA]
-      · have hVB : V = B := by
-          by_contra hne
-          exact hmax B hBm (ssubset_of_subset_of_ne (hFB.subset V hV) hne) hBT
-        simp [hVB]
-  · intro hV
-    rcases mem_insert.1 hV with rfl | hV
-    · refine ⟨hAm, hAT, fun W hW hVW hWT => ?_⟩
-      rcases mem_insert.1 hW with rfl | hW
-      · exact ssubset_irrefl _ hWT
-      · rcases mem_union.1 hW with hW | hW
-        · exact not_subset_of_ssubset hVW (hFA.subset W hW)
-        · obtain ⟨x, hx⟩ := hAne
-          exact disjoint_left.1 hAB hx (hFB.subset W hW (hVW.subset hx))
-    · rw [mem_singleton] at hV
-      subst hV
-      refine ⟨hBm, hBT, fun W hW hVW hWT => ?_⟩
-      rcases mem_insert.1 hW with rfl | hW
-      · exact ssubset_irrefl _ hWT
-      · rcases mem_union.1 hW with hW | hW
-        · obtain ⟨x, hx⟩ := hBne
-          exact disjoint_left.1 hAB (hFA.subset W hW (hVW.subset hx)) hx
-        · exact not_subset_of_ssubset hVW (hFB.subset W hW)
-
-end ClusterTree
 
 variable {m}
 
@@ -390,8 +280,8 @@ private theorem dp_dpWeight_node (hm : Function.Surjective m) (w : QuartetTree R
   have hnot : A ∪ B ∉ FA ∪ FB := by
     intro hmem
     rcases mem_union.1 hmem with hmem | hmem
-    · exact not_subset_of_ssubset (dp_ssubset_union_left_of hBne hAB) (hFA.subset _ hmem)
-    · have hBT : B ⊂ A ∪ B := union_comm A B ▸ dp_ssubset_union_left_of hAne hAB.symm
+    · exact not_subset_of_ssubset (hFB.ssubset_union_left hAB) (hFA.subset _ hmem)
+    · have hBT : B ⊂ A ∪ B := hFA.ssubset_union_right hAB
       exact not_subset_of_ssubset hBT (hFB.subset _ hmem)
   have hdisj : Disjoint FA FB := disjoint_left.2 fun U hUA hUB => by
     obtain ⟨x, hx⟩ := hFA.nonempty U hUA
@@ -404,14 +294,14 @@ private theorem dp_dpWeight_node (hm : Function.Surjective m) (w : QuartetTree R
     exact disjoint_left.1 hAB hx hx
   have hch : childClusters ((insert (A ∪ B) (FA ∪ FB)).image (lift m)) (lift m (A ∪ B)) =
       {lift m A, lift m B} := by
-    rw [dp_childClusters_image_lift hm, dp_childClusters_node hFA hFB hAB, image_insert,
+    rw [dp_childClusters_image_lift hm, hFA.childClusters_node hFB hAB, image_insert,
       image_singleton]
   unfold dpWeight
   rw [sum_insert hnot, sum_union hdisj, nodeWeight_eq_tripartitionWeight w hne hch,
     sum_congr rfl fun U hU => dp_nodeWeight_congr hm w
-      (dp_childClusters_insert_left hFA hFB hAB subset_union_left hU),
+      (hFA.childClusters_insert_left hFB hAB subset_union_left hU),
     sum_congr rfl fun U hU => dp_nodeWeight_congr hm w
-      (dp_childClusters_insert_right hFA hFB hAB subset_union_right hU)]
+      (hFA.childClusters_insert_right hFB hAB subset_union_right hU)]
   ring
 
 /-- The sets of species whose lifts are allowed clusters. -/
@@ -438,7 +328,7 @@ private theorem dp_coe_dpWeight_le (hm : Function.Surjective m) {w : QuartetTree
       have h2 := card_pos.2 hBne
       omega
     have hAT : lift m A ⊂ lift m (A ∪ B) :=
-      (dp_lift_ssubset_lift_iff hm).2 (dp_ssubset_union_left_of hBne hAB)
+      (dp_lift_ssubset_lift_iff hm).2 (hFB.ssubset_union_left hAB)
     have hsd : lift m (A ∪ B) \ lift m A = lift m B := by
       rw [← lift_sdiff, union_sdiff_cancel_left hAB]
     have hmem : lift m A ∈ astralSplits 𝒞 (lift m (A ∪ B)) :=

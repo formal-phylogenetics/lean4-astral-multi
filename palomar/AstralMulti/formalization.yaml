@@ -60,7 +60,7 @@ sources:
     type: "article"
     location: "J. Math. Biol. 62 (2011) 833-862, https://doi.org/10.1007/s00285-010-0355-7"
     relationship: "background"
-    note: "The identity of the multispecies coalescent with several lineages per taxon and the coalescent on the extended species tree, a step of the proof of Corollary 10, made there for at most two lineages per taxon, proved in AstralMulti/External/Allman2011 for any number by the source's reason; the four-taxon probabilities (Sections 4.1 and 5) and Lemma 5, from the theorems of lean4-allman2011."
+    note: "The identity of the multispecies coalescent with several lineages per taxon and the coalescent on the extended species tree, a step of the proof of Corollary 10, made there for at most two lineages per taxon, stated in AstralMulti/External/Allman2011 and proved for any number by the source's reason in lean4-phylogenetics; the four-taxon probabilities (Sections 4.1 and 5) and Lemma 5, from the theorems of lean4-allman2011."
   - title: "Determining species tree topologies from clade probabilities under the coalescent"
     authors:
       - "Elizabeth S. Allman"
@@ -69,7 +69,7 @@ sources:
     type: "article"
     location: "J. Theor. Biol. 289 (2011) 96-106, https://doi.org/10.1016/j.jtbi.2011.08.006"
     relationship: "background"
-    note: "Section 2 defines the extended species tree with a polytomy under each taxon and asserts, without proof, the identity of the coalescent processes for any number of individuals; proved in AstralMulti/External/Allman2011."
+    note: "Section 2 defines the extended species tree with a polytomy under each taxon and asserts, without proof, the identity of the coalescent processes for any number of individuals; stated in AstralMulti/External/Allman2011 and proved in lean4-phylogenetics."
   - title: "ASTRAL: genome-scale coalescent-based species tree estimation"
     authors:
       - "S. Mirarab"
@@ -100,7 +100,7 @@ related_formalizations:
     note: "The formalization of Allman, Degnan and Rhodes 2011, which proves the four-taxon probabilities, the marginalization of the coalescent and the three-taxon formula used here."
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
     relationship: "dependency"
-    note: "Trees, quartet trees, the multispecies coalescent and its extended species tree for at most two lineages per taxon, ASTRAL's tripartitions and Lemma 1 in rooted form."
+    note: "Trees, quartet trees, the multispecies coalescent and its extended species tree for any number of lineages per taxon, ASTRAL's tripartitions, Lemma 1 in rooted form and the steps of its dynamic program on binary cluster trees."
 
 status:
   scope: >-

@@ -202,7 +202,7 @@ private theorem qs_topologyOn_extend_pair {a b c d : R} (h : #({a, b, c, d} : Fi
     (hab : m a = m b) (hca : m c ≠ m a) (hda : m d ≠ m a)
     {T : Finset (Finset S)} (hT : IsUnrootedTree T) :
     topologyOn (extend m T) {a, b, c, d} = {quartetTree a b c d h} := by
-  obtain ⟨hab', -, -, -, -, hcd'⟩ := ne_of_card_four h
+  obtain ⟨hab', -, -, -, -, hcd'⟩ := Finset.ne_of_card_four h
   have hm : #(({a, b, c, d} : Finset R).image m) ≤ 3 := by
     rw [image_insert, image_insert, image_insert, image_singleton, hab, insert_idem]
     exact card_le_three
