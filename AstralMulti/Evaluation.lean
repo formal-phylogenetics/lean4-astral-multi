@@ -1,7 +1,7 @@
 module
 
 public import AstralMulti.Recursion
-import Phylogenetics.Hierarchy.Counts
+public import Phylogenetics.Tree.RobinsonFoulds
 
 /-!
 # The evaluation metric
@@ -43,64 +43,25 @@ def nrfDistance (T T' : Finset (Finset X)) : ℝ :=
   ((#(internalSides T \ internalSides T') + #(internalSides T' \ internalSides T) : ℕ) : ℝ) /
     (#(internalSides T) + #(internalSides T') : ℕ)
 
-/-- The sides of a tree on at least two taxa that are not sides of internal edges are those of the
-pendant edges: the singletons and their complements. -/
-private theorem ev_filter_not_internal {T : Finset (Finset X)} (hT : IsUnrootedTree T)
-    (hX : 2 ≤ Fintype.card X) :
-    T.filter (fun A => ¬ (2 ≤ #A ∧ 2 ≤ #Aᶜ)) =
-      univ.image (fun x => ({x} : Finset X)) ∪ univ.image (fun x => ({x} : Finset X)ᶜ) := by
-  have hSF := hT.isSplitFamily hX
-  ext A
-  simp only [mem_filter, mem_union, mem_image, mem_univ, true_and]
-  constructor
-  · rintro ⟨hA, h⟩
-    have h1 := card_pos.2 (hSF.nonempty A hA)
-    have h2 := card_pos.2 (hSF.compl_nonempty A hA)
-    rcases not_and_or.1 h with h | h
-    · obtain ⟨x, rfl⟩ := card_eq_one.1 (show #A = 1 by omega)
-      exact Or.inl ⟨x, rfl⟩
-    · obtain ⟨x, hx⟩ := card_eq_one.1 (show #Aᶜ = 1 by omega)
-      exact Or.inr ⟨x, by rw [← hx, compl_compl]⟩
-  · rintro (⟨x, rfl⟩ | ⟨x, rfl⟩)
-    · exact ⟨hSF.singleton_mem x, by simp⟩
-    · exact ⟨hSF.compl_mem _ (hSF.singleton_mem x), by simp⟩
+/-- The false negative rate is the root's, `Phylogenetics.fnRate`, which is rational, as a real
+number. -/
+theorem fnRate_eq_cast_fnRate (T T' : Finset (Finset X)) :
+    fnRate T T' = (Phylogenetics.fnRate T T' : ℝ) :=
+  (cast_fnRate T T').symm
 
-/-- Two binary trees on the same taxa have the same number of internal edges: they have the same
-number of sides, `2(2n - 3)`, and the same sides of pendant edges. -/
-private theorem ev_card_internalSides_eq {T T' : Finset (Finset X)} (hT : IsBinaryTree T)
-    (hT' : IsBinaryTree T') : #(internalSides T) = #(internalSides T') := by
-  by_cases hX : 2 ≤ Fintype.card X
-  · obtain ⟨H, hH, rfl⟩ := isBinaryTree_iff.1 hT
-    obtain ⟨H', hH', rfl⟩ := isBinaryTree_iff.1 hT'
-    have hc := counts_card_unroot hH hX
-    have hc' := counts_card_unroot hH' hX
-    have e := card_filter_add_card_filter_not (s := unroot H) (fun A => 2 ≤ #A ∧ 2 ≤ #Aᶜ)
-    have e' := card_filter_add_card_filter_not (s := unroot H') (fun A => 2 ≤ #A ∧ 2 ≤ #Aᶜ)
-    rw [ev_filter_not_internal ⟨H, hH.1, rfl⟩ hX] at e
-    rw [ev_filter_not_internal ⟨H', hH'.1, rfl⟩ hX] at e'
-    unfold internalSides
-    omega
-  · have h0 : ∀ U : Finset (Finset X), internalSides U = ∅ := fun U =>
-      filter_false_of_mem fun A _ h => by
-        have := card_le_univ A
-        omega
-    rw [h0, h0]
+/-- The normalized Robinson-Foulds distance is the root's, `Phylogenetics.nrfDistance`, which is
+rational, as a real number. -/
+theorem nrfDistance_eq_cast_nrfDistance (T T' : Finset (Finset X)) :
+    nrfDistance T T' = (Phylogenetics.nrfDistance T T' : ℝ) :=
+  (cast_nrfDistance T T').symm
 
-/-- **For fully resolved trees the FN rate is the NRF distance** (`sec3.4:fn-nrf`, Section 3.4). -/
+/-- **For fully resolved trees the FN rate is the NRF distance** (`sec3.4:fn-nrf`, Section 3.4): the
+two trees have the same number of internal sides, so each misses as many of the other's as the
+other misses of its own (`Phylogenetics.fnRate_eq_nrfDistance`). -/
 theorem fnRate_eq_nrfDistance {T T' : Finset (Finset X)} (hT : IsBinaryTree T)
     (hT' : IsBinaryTree T') : fnRate T T' = nrfDistance T T' := by
-  -- the two trees have the same number `n` of internal sides, so each misses as many of the
-  -- other's as the other misses of its own, and NRF = 2a / 2n = a / n
-  have hc := ev_card_internalSides_eq hT hT'
-  have h1 := card_sdiff_add_card_inter (internalSides T) (internalSides T')
-  have h2 := card_sdiff_add_card_inter (internalSides T') (internalSides T)
-  rw [inter_comm] at h2
-  have ha : #(internalSides T' \ internalSides T) = #(internalSides T \ internalSides T') := by
-    omega
-  unfold fnRate nrfDistance
-  rw [ha, ← hc]
-  push_cast
-  rw [← two_mul, ← two_mul, mul_div_mul_left _ _ two_ne_zero]
+  rw [fnRate_eq_cast_fnRate, nrfDistance_eq_cast_nrfDistance,
+    Phylogenetics.fnRate_eq_nrfDistance hT hT']
 
 variable {S : Type*} [Fintype S] [DecidableEq S] {R : Type*} [Fintype R] [DecidableEq R]
 

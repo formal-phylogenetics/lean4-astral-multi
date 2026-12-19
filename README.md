@@ -42,17 +42,17 @@ The theorems marked ✓ are compared with their statements in the Challenge
 
 | Paper | Lean | Statement |
 | --- | --- | --- |
-| Section 2.2 ✓ | [`AstralMulti.isImportant_iff`](AstralMulti/QuartetScore.lean#L448), [`AstralMulti.isTrivial_iff`](AstralMulti/QuartetScore.lean#L460) | A set of four individuals is important exactly when they are of four species, and trivial otherwise. |
-| Section 2.2 ✓ | [`AstralMulti.consistency`](AstralMulti/Consistency.lean#L494) | For a binary species tree and independent gene trees under the multispecies coalescent with the individuals sampled through `m`, the probability that ASTRAL-multi returns the extended species tree, for every search space that respects the species and holds its bipartitions, tends to 1. |
-| Sections 2.2, 2.4 ✓ | [`AstralMulti.consistency_default`](AstralMulti/DefaultMode.lean#L341) | The same with the search space of Section 2.4, built from the greedy consensus of subsampled gene trees, for any choice of the subsamples and any rule for breaking ties. |
-| Section 2.2 | [`AstralMulti.displayCF_lt_of_important`](AstralMulti/Consistency.lean#L136) | On an important quartet, the species tree's topology is strictly the most probable. |
+| Section 2.2 ✓ | [`AstralMulti.isImportant_iff`](AstralMulti/QuartetScore.lean#L443), [`AstralMulti.isTrivial_iff`](AstralMulti/QuartetScore.lean#L455) | A set of four individuals is important exactly when they are of four species, and trivial otherwise. |
+| Section 2.2 ✓ | [`AstralMulti.consistency`](AstralMulti/Consistency.lean#L450) | For a binary species tree and independent gene trees under the multispecies coalescent with the individuals sampled through `m`, the probability that ASTRAL-multi returns the extended species tree, for every search space that respects the species and holds its bipartitions, tends to 1. |
+| Sections 2.2, 2.4 ✓ | [`AstralMulti.consistency_default`](AstralMulti/DefaultMode.lean#L326) | The same with the search space of Section 2.4, built from the greedy consensus of subsampled gene trees, for any choice of the subsamples and any rule for breaking ties. |
+| Section 2.2 | [`AstralMulti.displayCF_lt_of_important`](AstralMulti/Consistency.lean#L138) | On an important quartet, the species tree's topology is strictly the most probable. |
 | Section 2.3 ✓ | [`AstralMulti.dp_optimal`](AstralMulti/Recursion.lean#L1121) | With allowed clusters that keep each species whole, ASTRAL-multi returns the extended tree of a binary species tree of largest quartet score among those drawing from them. |
 | Section 2.3 ✓ | [`AstralMulti.card_dpAnchors_of_four`](AstralMulti/Recursion.lean#L968), [`AstralMulti.dpAnchors_of_le_two`](AstralMulti/Recursion.lean#L984), [`AstralMulti.card_dpAnchors_of_three`](AstralMulti/Recursion.lean#L1014) | An important quartet is counted twice, a quartet of at most two species never, a trivial quartet `a₁a₂\|bc` of three species once. |
 | Section 2.3 ✓ | [`AstralMulti.dp_value`](AstralMulti/Recursion.lean#L1193) | The value of the recursion is twice the score, minus twice its part on trivial quartets, plus the weight of the trivial quartets it counts. |
 | Section 2.5 ✓ | [`AstralMulti.card_aroundQuartets`](AstralMulti/BranchLength.lean#L156), [`AstralMulti.card_filter_mem_quadQuartets`](AstralMulti/BranchLength.lean#L442), [`AstralMulti.not_forall_card_eq_d`](AstralMulti/BranchLength.lean#L462), [`AstralMulti.average_quadQuartets`](AstralMulti/BranchLength.lean#L503) | `(d choose 2)\|X\|\|Y\|` quartets around a terminal branch; each lies in two of the `d` quadripartitions; the average of the `d` proportions is the proportion around the branch. |
 | Section 2.5 ✓ | [`AstralMulti.mlLength_eq`](AstralMulti/BranchLength.lean#L528) | For `1/3 ≤ z < 1`, `-ln (3/2)(1 - z)` is the maximum-likelihood length. |
-| Section 1 ✓ | [`AstralMulti.isMax_quartetScore_iff`](AstralMulti/Introduction.lean#L592) | The best species trees are the species trees of the best binary trees on the individuals with every species monophyletic. |
-| Section 3.4 ✓ | [`AstralMulti.fnRate_eq_nrfDistance`](AstralMulti/Evaluation.lean#L90) | For binary trees the FN rate is the normalized Robinson–Foulds distance. |
+| Section 1 ✓ | [`AstralMulti.isMax_quartetScore_iff`](AstralMulti/Introduction.lean#L582) | The best species trees are the species trees of the best binary trees on the individuals with every species monophyletic. |
+| Section 3.4 ✓ | [`AstralMulti.fnRate_eq_nrfDistance`](AstralMulti/Evaluation.lean#L61) | For binary trees the FN rate is the normalized Robinson–Foulds distance. |
 | Section 2.4 ✓ | [`AstralMulti.defaultRounds_examples`](AstralMulti/SearchSpace.lean#L216) | 4, 5, 6 and 7 rounds for 5, 10, 20 and 40 individuals. |
 
 The Challenge also compares [`AstralMultiChallenge.exists_isMultiSample`](palomar/AstralMulti/Challenge.lean#L620) (samples exist),
@@ -97,7 +97,8 @@ representation makes direct ([REPORT.md](docs/AstralMulti/REPORT.md), Section 7)
 | [Mathlib](https://github.com/leanprover-community/mathlib4) | Finite sets, probability, the strong law of large numbers |
 | [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics) | Trees as split families and hierarchies, quartet trees, the multispecies coalescent and its extended species tree, ASTRAL's tripartitions and Lemma 1 in rooted form |
 | [lean4-phylo-species-tree](https://github.com/formal-phylogenetics/lean4-phylo-species-tree) | The hub's library of species tree estimation |
-| [lean4-astral](https://github.com/formal-phylogenetics/lean4-astral) | Mirarab et al. 2014: the steps of the proof of Theorem 2 |
+| [lean4-phylo-astral](https://github.com/formal-phylogenetics/lean4-phylo-astral) | The library of ASTRAL and the methods built on it: under dominance of its quartet trees, a binary tree is the unique one of largest score |
+| [lean4-astral](https://github.com/formal-phylogenetics/lean4-astral) | Mirarab et al. 2014: the steps of the proof of Theorem 2, and Lemma 5 of Allman, Degnan, Rhodes 2011 restated |
 | [lean4-allman2011](https://github.com/formal-phylogenetics/lean4-allman2011) | Allman, Degnan, Rhodes 2011: the four-taxon gene tree probabilities, the marginalization of the coalescent, the three-taxon formula |
 
 ## Palomar
@@ -124,7 +125,7 @@ python3 scripts/route_check.py check docs/AstralMulti/paper_routes.tsv --accept 
 
 Lean and Mathlib `v4.37.0-rc1` ([`lean-toolchain`](lean-toolchain),
 [`lake-manifest.json`](lake-manifest.json)). The audit reads every module of the required
-libraries: build them first (`lake build Phylogenetics PhyloSpeciesTree Astral Allman2011 Complexity`).
+libraries: build them first (`lake build Phylogenetics PhyloSpeciesTree PhyloAstral Astral Allman2011 Complexity`).
 
 ## Layout
 

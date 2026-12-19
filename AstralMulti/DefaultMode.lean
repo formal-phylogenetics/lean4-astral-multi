@@ -135,21 +135,6 @@ theorem isGreedyConsensus_const {l : ℕ} (hl : 0 < l) {𝒮 : Fin l → Finset 
 
 /-! ### The trees induced by a refinement of the extended species tree -/
 
-/-- Compatibility of two sets is preserved by complementing the first. -/
-private theorem dm_compat_compl {X : Type*} [Fintype X] [DecidableEq X] {A B : Finset X}
-    (h : A ⊆ B ∨ B ⊆ A ∨ Disjoint A B ∨ A ∪ B = univ) :
-    Aᶜ ⊆ B ∨ B ⊆ Aᶜ ∨ Disjoint Aᶜ B ∨ Aᶜ ∪ B = univ := by
-  rcases h with h | h | h | h
-  · refine Or.inr (Or.inr (Or.inr (eq_univ_iff_forall.2 fun x => ?_)))
-    by_cases hx : x ∈ A
-    · exact mem_union_right _ (h hx)
-    · exact mem_union_left _ (mem_compl.2 hx)
-  · exact Or.inr (Or.inr (Or.inl (disjoint_left.2 fun x hxA hxB => mem_compl.1 hxA (h hxB))))
-  · exact Or.inr (Or.inl fun x hxB => mem_compl.2 fun hxA => disjoint_left.1 h hxA hxB)
-  · refine Or.inl fun x hx => ?_
-    have : x ∈ A ∪ B := h ▸ mem_univ x
-    exact (mem_union.1 this).resolve_left (mem_compl.1 hx)
-
 /-- A binary tree has no proper refinement: a set compatible with every side of a binary tree, other
 than `∅` and all the taxa, is a side of it. Adding it and its complement gives an unrooted tree,
 which displays only quartet trees of the binary tree, so has only its sides. -/
@@ -194,7 +179,7 @@ private theorem dm_mem_of_compatible {X : Type*} [Fintype X] [DecidableEq X]
         · rw [h]
           exact Or.inl subset_rfl
         · exact hc A' hA'
-      have hBc' := fun A' hA' => dm_compat_compl (hB' A' hA')
+      have hBc' := fun A' hA' => Compatible.compl_left (hB' A' hA')
       rcases hmem.1 hA with h | h | hA
       · rw [h]
         exact hBc' A' hA'

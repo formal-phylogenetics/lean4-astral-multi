@@ -50,12 +50,6 @@ def drawn : Finset (Finset (Fin 4)) := unroot {univ, {0, 1}, {0}, {1}, {2}, {3}}
 theorem fig1_important : IsImportant species {ind 1, ind 5, ind 9, ind 12} := by
   exact isImportant_of_card_image species (by decide) (by decide)
 
-/-- A binary species tree is an unrooted tree. -/
-private theorem fig1_isUnrootedTree {T : Finset (Finset (Fin 4))} (hT : IsBinaryTree T) :
-    IsUnrootedTree T := by
-  obtain ⟨H, hH, hu, -⟩ := hT
-  exact ⟨H, hH, hu⟩
-
 /-- **The top two trivial quartets of Fig. 1** (`fig1:examples`): `{1, 2, 9, 12}` and `{1, 2, 5, 6}` are
 trivial, and every extended species tree induces on them the same resolved tree. -/
 theorem fig1_trivial_resolved :
@@ -68,11 +62,11 @@ theorem fig1_trivial_resolved :
   · exact ⟨isTrivial_of_card_image_le species (by decide) (by decide),
       quartetTree (ind 1) (ind 2) (ind 9) (ind 12) (by decide), fun T hT =>
         topologyOn_extend_of_three species (by decide) (by decide) (by decide) (by decide)
-          (fig1_isUnrootedTree hT)⟩
+          hT.isUnrootedTree⟩
   · exact ⟨isTrivial_of_card_image_le species (by decide) (by decide),
       quartetTree (ind 1) (ind 2) (ind 5) (ind 6) (by decide), fun T hT =>
         topologyOn_extend_of_two_two species (by decide) (by decide) (by decide) (by decide)
-          (fig1_isUnrootedTree hT)⟩
+          hT.isUnrootedTree⟩
 
 /-- **The bottom two trivial quartets of Fig. 1** (`fig1:examples`): `{1, 2, 3, 5}` and `{1, 2, 3, 4}` are
 trivial, and every extended species tree leaves them unresolved. -/

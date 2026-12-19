@@ -5,6 +5,7 @@ public import AstralMulti.External.Allman2011.Extend
 public import AstralMulti.External.Allman2011.FourTaxa
 public import AstralMulti.External.Allman2011.Quartets
 public import AstralMulti.External.Mirarab2014.Consistency
+public import PhyloAstral.Dominance
 
 /-!
 # Statistical consistency of ASTRAL-multi
@@ -62,10 +63,11 @@ structure IsMultiSample (σ : SpeciesTree S) (m : R → S) {Ω : Type*} [Measura
   /-- Each gene tree has the law of the multispecies coalescent on `σ`. -/
   law : ∀ i g, P.real (G i ⁻¹' {g}) = σ.rootedDist m g
 
-/-- ASTRAL-multi's input after `k` genes: the unrooted topologies of the first `k` gene trees. -/
-def geneTrees {Ω : Type*} (G : ℕ → Ω → Finset (Finset R)) (k : ℕ) (ω : Ω) :
+/-- ASTRAL-multi's input after `k` genes: the unrooted topologies of the first `k` gene trees, ASTRAL's
+input (`Astral.geneTrees`). -/
+abbrev geneTrees {Ω : Type*} (G : ℕ → Ω → Finset (Finset R)) (k : ℕ) (ω : Ω) :
     Fin k → Finset (Finset R) :=
-  fun i => unroot (G i ω)
+  Astral.geneTrees G k ω
 
 /-- The leaf sets of complete gene trees: all the individuals. -/
 def allLeaves (R : Type*) [Fintype R] (k : ℕ) : Fin k → Finset R := fun _ => univ
@@ -336,52 +338,6 @@ private theorem speciesWeight_displayCF_lt {σ : SpeciesTree S} {m : R → S}
   rw [this]
   exact hp
 
-/-- **The unique maximum, from the margins** (Mirarab et al. 2014, proof of Theorem 2, as
-`Astral.score_lt_of_margin`, for any weights of the quartet trees). If each quartet tree of a binary
-tree `T*` is heavier than either of its alternatives, then `T*` has a larger total weight of
-displayed quartet trees than every other binary tree. -/
-private theorem quartetSupport_lt_of_margin {Tstar : Finset (Finset S)} (hTs : IsBinaryTree Tstar)
-    {W : QuartetTree S → ℝ}
-    (hmar : ∀ s r : QuartetTree S, Displays Tstar s → r ∈ s.alternatives → W r < W s)
-    {T : Finset (Finset S)} (hT : IsBinaryTree T) (hne : T ≠ Tstar) :
-    quartetSupport W T < quartetSupport W Tstar := by
-  have hUs := hTs.isUnrootedTree
-  have hU := hT.isUnrootedTree
-  -- the quartet tree of `T*` on the four species of `q`
-  let star : QuartetTree S → QuartetTree S := fun q => (hTs.exists_displays q.card_taxa).choose
-  have hstar : ∀ q, star q ∈ treesOn q.taxa ∧ Displays Tstar (star q) := fun q =>
-    (hTs.exists_displays q.card_taxa).choose_spec
-  have hle : ∀ q, Displays T q → W q ≤ W (star q) := fun q _ => by
-    by_cases h : q = star q
-    · rw [← h]
-    · exact (hmar (star q) q (hstar q).2 (QuartetTree.mem_alternatives.2
-        ⟨(mem_treesOn.1 (hstar q).1).symm, h⟩)).le
-  -- `T` misses a quartet tree of `T*`
-  obtain ⟨q₀, hq₀, hq₀'⟩ : ∃ q, Displays T q ∧ ¬ Displays Tstar q := by
-    by_contra hno
-    push Not at hno
-    exact hne (Astral.eq_of_forall_displays hT hTs hno)
-  have hq₀s : q₀ ≠ star q₀ := fun h => hq₀' (h ▸ (hstar q₀).2)
-  unfold quartetSupport
-  rw [← sum_filter, ← sum_filter]
-  calc ∑ q ∈ univ.filter (fun q => Displays T q), W q
-      < ∑ q ∈ univ.filter (fun q => Displays T q), W (star q) := by
-        refine sum_lt_sum (fun q hq => hle q (mem_filter.1 hq).2)
-          ⟨q₀, mem_filter.2 ⟨mem_univ _, hq₀⟩, ?_⟩
-        exact hmar (star q₀) q₀ (hstar q₀).2 (QuartetTree.mem_alternatives.2
-          ⟨(mem_treesOn.1 (hstar q₀).1).symm, hq₀s⟩)
-    _ = ∑ q ∈ univ.filter (fun q => Displays Tstar q), W q := by
-        refine sum_bij (fun q _ => star q) (fun q _ => mem_filter.2 ⟨mem_univ _, (hstar q).2⟩)
-          (fun q hq q' hq' h => ?_) (fun q' hq' => ?_) (fun _ _ => rfl)
-        · have ht : q.taxa = q'.taxa := by
-            rw [← mem_treesOn.1 (hstar q).1, ← mem_treesOn.1 (hstar q').1, h]
-          exact hU.displays_unique (mem_filter.1 hq).2 (mem_filter.1 hq').2 ht
-        · obtain ⟨q, hq, hdq⟩ := hT.exists_displays q'.card_taxa
-          refine ⟨q, mem_filter.2 ⟨mem_univ _, hdq⟩, ?_⟩
-          have ht : (star q).taxa = q'.taxa := by
-            rw [mem_treesOn.1 (hstar q).1, mem_treesOn.1 hq]
-          exact hUs.displays_unique (hstar q).2 (mem_filter.1 hq').2 ht
-
 /-! ### Almost surely, for all large numbers of genes -/
 
 /-- The weight of a quartet tree among the first `k` complete gene trees: the number of them that
@@ -464,7 +420,7 @@ private theorem ae_eventually_unique_max {σ : SpeciesTree S} (hσ : σ.IsBinary
   have himp : ∀ T', IsBinaryTree T' → (importantScore m (allLeaves R k) (geneTrees G k ω) T' : ℝ) =
       quartetSupport (speciesWeight m (geneWeight (allLeaves R k) (geneTrees G k ω))) T' :=
     fun T' hT' => by rw [importantScore_eq_sum m _ _ h𝒯 hT', sum_four_eq_quartetSupport]
-  have hlt := quartetSupport_lt_of_margin hTs hk hT hne
+  have hlt := PhyloAstral.quartetSupport_lt_of_dominates hTs (fun s hs r hr => hk s r hs hr) hT hne
   rw [← himp T hT, ← himp _ hTs] at hlt
   have hlt' : importantScore m (allLeaves R k) (geneTrees G k ω) T <
       importantScore m (allLeaves R k) (geneTrees G k ω) (unroot σ.clusters) := by

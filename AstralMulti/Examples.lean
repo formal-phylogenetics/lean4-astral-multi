@@ -96,7 +96,7 @@ theorem returns_of_forall_eq_extend {m : R → S} (hm : Function.Surjective m) {
   obtain ⟨p, hp, hp'⟩ : ∃ p, Displays T' p ∧ ¬ Displays T p := by
     by_contra hno
     push Not at hno
-    exact hne (Astral.eq_of_forall_displays hT' hT hno)
+    exact hne (hT'.eq_of_forall_displays hT hno)
   -- the quartet tree of individuals over it, one individual of each species
   have hg : Function.Injective (Function.surjInv hm) := Function.injective_surjInv hm
   have hQ4 : #(p.taxa.image (Function.surjInv hm)) = 4 := by

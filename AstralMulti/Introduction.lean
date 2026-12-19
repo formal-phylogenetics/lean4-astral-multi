@@ -69,16 +69,6 @@ private theorem two_le_card_of_ne_univ {X : Type*} [Fintype X] {A : Finset X} (h
   have : 1 < Fintype.card X := Fintype.one_lt_card_iff.2 ⟨a, b, fun e => hb (e ▸ ha)⟩
   omega
 
-/-- Compatibility of two sets is symmetric. -/
-private theorem compatible_symm {X : Type*} [Fintype X] [DecidableEq X] {A B : Finset X}
-    (h : A ⊆ B ∨ B ⊆ A ∨ Disjoint A B ∨ A ∪ B = univ) :
-    B ⊆ A ∨ A ⊆ B ∨ Disjoint B A ∨ B ∪ A = univ := by
-  rcases h with h | h | h | h
-  · exact Or.inr (Or.inl h)
-  · exact Or.inl h
-  · exact Or.inr (Or.inr (Or.inl h.symm))
-  · exact Or.inr (Or.inr (Or.inr (by rwa [union_comm])))
-
 omit [DecidableEq R] in
 /-- With two species or more, the individuals of one species are not all the individuals. -/
 private theorem lift_singleton_ne_univ (hm : Function.Surjective m) (hS : 2 ≤ Fintype.card S)

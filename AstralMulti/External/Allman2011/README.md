@@ -14,13 +14,13 @@ number of lineages, without proof.
   lineages `L` sampled through a surjection `s : L → X` is the coalescent with one lineage per leaf
   on the extended species tree, which has the lineages of each taxon as a polytomy under its leaf.
   [`External.Allman2011.unrootedDist_extend`](Extend.lean#L48): the same for unrooted gene trees.
-- [`External.Allman2011.four_unrootedDist_of_mem`](FourTaxa.lean#L35), `four_unrootedDist_of_ne`, `unrootedLength_pos`
+- [`External.Allman2011.four_unrootedDist_of_mem`](FourTaxa.lean#L33), `four_unrootedDist_of_ne`, `unrootedLength_pos`
   ([`FourTaxa.lean`](FourTaxa.lean), Sections 4.1 and 5 of the source): on four taxa, with an internal edge of
   length `t > 0`, the unrooted gene tree that matches it has probability `1 - (2/3) e^{-t}`, and each
   other `(1/3) e^{-t}`.
-- [`External.Allman2011.lemma5`](FourTaxa.lean#L53) ([`FourTaxa.lean`](FourTaxa.lean), Lemma 5 of the source): marginalization; and its
-  application to quartet trees on four taxa, [`External.Allman2011.sum_displays_eq_restrict`](Quartets.lean#L29)
-  ([`Quartets.lean`](Quartets.lean)).
+- [`External.Allman2011.lemma5`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/External/Allman2011/Lemma5.lean#L27) (Lemma 5 of the source), the restatement of lean4-astral, which this
+  repository uses: marginalization; and its application to quartet trees on four taxa,
+  [`External.Allman2011.sum_displays_eq_restrict`](Quartets.lean#L27) ([`Quartets.lean`](Quartets.lean)).
 
 ## How the paper uses them
 
@@ -29,7 +29,7 @@ coalescent process on the extended tree with one sample per species leads to exa
 distribution of gene trees as the multiple-individual process on the original species tree", and
 "For all important quartets, since one individual is chosen per species, the unrooted species tree
 topology matches the most probable unrooted gene tree (Allman et al., 2011b)". The proof of
-[`AstralMulti.displayCF_lt_of_important`](../../Consistency.lean#L136) restricts the extended tree to four individuals of four
+[`AstralMulti.displayCF_lt_of_important`](../../Consistency.lean#L138) restricts the extended tree to four individuals of four
 species (Lemma 5, which the paper does not cite) and applies the four-taxon probabilities.
 
 Corollary 10 of the source is an identifiability statement; the identity of distributions is a step
@@ -45,9 +45,9 @@ with polytomies, the form that Allman et al. 2011a assert.
   [`Phylogenetics.SpeciesTree.extend`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/MSC/MultiSample.lean#L202), by the source's argument: a lineage alone on the pendant edge
   of a leaf of the extended tree cannot coalesce, so the forest entering the population above the
   lineages of a taxon is the forest of their singletons, as in the multiple-sample process.
-- The four-taxon probabilities and Lemma 5: the theorems [`Allman2011.n4_unrootedDist_of_mem`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/23a7a2c97e4ed486efd8b64a05c6a9097352b8ef/Allman2011/Nonbinary/FourTaxa.lean#L186),
-  [`Allman2011.n4_unrootedDist_of_ne`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/23a7a2c97e4ed486efd8b64a05c6a9097352b8ef/Allman2011/Nonbinary/FourTaxa.lean#L198), [`Allman2011.four_unrootedLength_pos`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/23a7a2c97e4ed486efd8b64a05c6a9097352b8ef/Allman2011/FourTaxa/Analysis.lean#L164) and [`Allman2011.lemma5`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/23a7a2c97e4ed486efd8b64a05c6a9097352b8ef/Allman2011/Identifiability/Lemma5.lean#L56)
+- The four-taxon probabilities and Lemma 5: the theorems [`Allman2011.n4_unrootedDist_of_mem`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/8341cf2f2d091844533c8b948ea62e132c064640/Allman2011/Nonbinary/FourTaxa.lean#L186),
+  [`Allman2011.n4_unrootedDist_of_ne`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/8341cf2f2d091844533c8b948ea62e132c064640/Allman2011/Nonbinary/FourTaxa.lean#L198), [`Allman2011.four_unrootedLength_pos`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/8341cf2f2d091844533c8b948ea62e132c064640/Allman2011/FourTaxa/Analysis.lean#L164) and [`Allman2011.lemma5`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/8341cf2f2d091844533c8b948ea62e132c064640/Allman2011/Identifiability/Lemma5.lean#L56)
   of lean4-allman2011, by the source's arguments.
-- [`External.Allman2011.sum_displays_eq_restrict`](Quartets.lean#L29): lean4-astral's argument
-  ([`Astral.sum_displays_eq_restrict`](https://github.com/formal-phylogenetics/lean4-astral/blob/d68d0b0231e9543312c152d9680689a1b6442fc6/Astral/Approach/Coalescent.lean#L187)), from Lemma 5: a family of sides displays a quartet tree on
+- [`External.Allman2011.sum_displays_eq_restrict`](Quartets.lean#L27): lean4-astral's theorem
+  ([`Astral.sum_displays_eq_restrict`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/Approach/Coalescent.lean#L187)), from Lemma 5: a family of sides displays a quartet tree on
   four taxa exactly when its restriction to them does.

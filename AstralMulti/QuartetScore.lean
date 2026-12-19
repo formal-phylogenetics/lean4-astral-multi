@@ -1,6 +1,7 @@
 module
 
 public import AstralMulti.Extend
+public import Phylogenetics.Tree.Detach
 
 /-!
 # The quartet score for multiple individuals, and trivial and important quartets
@@ -101,12 +102,6 @@ def IsImportant (m : R → S) (Q : Finset R) : Prop :=
 variable (m : R → S)
 
 /-! ### The sides of an extended tree on four individuals -/
-
-/-- A binary tree is an unrooted tree. -/
-private theorem qs_isUnrootedTree {T : Finset (Finset S)} (hT : IsBinaryTree T) :
-    IsUnrootedTree T := by
-  obtain ⟨H, hH, rfl, -⟩ := hT
-  exact ⟨H, hH, rfl⟩
 
 omit [Fintype S] in
 /-- A side of an extended tree that meets the taxa of a quartet tree in one of its cherries
@@ -310,7 +305,7 @@ theorem isImportant_of_card_image {Q : Finset R} (hQ : #Q = 4) (hm : #(Q.image m
   refine ⟨q, hq, ?_, ?_⟩
   · -- a binary species tree displaying `p` has an extended tree restricting to `q`
     obtain ⟨T₁, hT₁, hd⟩ := exists_isBinaryTree_displays p
-    refine ⟨T₁, hT₁, qs_topologyOn_extend_eq_singleton m (qs_isUnrootedTree hT₁) hm hq ?_⟩
+    refine ⟨T₁, hT₁, qs_topologyOn_extend_eq_singleton m hT₁.isUnrootedTree hm hq ?_⟩
     rw [displays_extend_iff hq4, hqp']
     exact hd
   · -- a binary species tree displaying an alternative `p'` of `p` does not display `p`
@@ -320,7 +315,7 @@ theorem isImportant_of_card_image {Q : Finset R} (hQ : #Q = 4) (hm : #(Q.image m
     refine ⟨T₂, hT₂, fun he => hp'p ?_⟩
     have hdq : Displays (extend m T₂) q := (mem_filter.1 (he ▸ mem_singleton_self q)).2
     rw [displays_extend_iff hq4, hqp'] at hdq
-    exact (qs_isUnrootedTree hT₂).displays_unique hd hdq hp't
+    exact hT₂.isUnrootedTree.displays_unique hd hdq hp't
 
 /-- **Two individuals of one species and two of two others** (`sec2.2:trivial3`, Section 2.2: for
 `|m(Q)| = 3`, "Any unrooted gene tree that puts `a` and `b` on one side of a quartet and `c` and `d` on
@@ -439,8 +434,8 @@ theorem isTrivial_of_card_image_le {Q : Finset R} (hQ : #Q = 4) (hm : #(Q.image 
   by_cases h : ∃ T : Finset (Finset S), IsBinaryTree T ∧ topologyOn (extend m T) Q = τ
   · obtain ⟨T, hT, rfl⟩ := h
     exact Or.inr fun T' hT' =>
-      topologyOn_extend_eq_of_card_image_le m hQ hm (qs_isUnrootedTree hT')
-        (qs_isUnrootedTree hT)
+      topologyOn_extend_eq_of_card_image_le m hQ hm hT'.isUnrootedTree
+        hT.isUnrootedTree
   · exact Or.inl fun T hT he => h ⟨T, hT, he⟩
 
 /-- **Important quartets are exactly those of four species** (`sec2.2:classification`, Section
@@ -452,8 +447,8 @@ theorem isImportant_iff {Q : Finset R} (hQ : #Q = 4) : IsImportant m Q ↔ #(Q.i
     have := card_image_le (s := Q) (f := m)
     omega
   obtain ⟨q, -, ⟨T₁, hT₁, h₁⟩, T₂, hT₂, h₂⟩ := h
-  exact h₂ ((topologyOn_extend_eq_of_card_image_le m hQ hm (qs_isUnrootedTree hT₂)
-    (qs_isUnrootedTree hT₁)).trans h₁)
+  exact h₂ ((topologyOn_extend_eq_of_card_image_le m hQ hm hT₂.isUnrootedTree
+    hT₁.isUnrootedTree).trans h₁)
 
 /-- **Trivial quartets are exactly those of at most three species** (`sec2.2:classification`,
 Section 2.2). -/
@@ -516,7 +511,7 @@ theorem importantScore_eq_sum {k : ℕ} (L : Fin k → Finset R) (𝒯 : Fin k �
     (h𝒯 : ∀ i, IsTreeOn (L i) (𝒯 i)) {T : Finset (Finset S)} (hT : IsBinaryTree T) :
     (importantScore m L 𝒯 T : ℝ) =
       ∑ q, if #(q.taxa.image m) = 4 ∧ Displays (extend m T) q then geneWeight L 𝒯 q else 0 := by
-  have hU := qs_isUnrootedTree hT
+  have hU := hT.isUnrootedTree
   -- for each gene, the agreeing sets of four individuals of four species are the taxa of the
   -- quartet trees of four species displayed by both trees
   have key : ∀ i, #(((L i).powersetCard 4).filter fun Q =>

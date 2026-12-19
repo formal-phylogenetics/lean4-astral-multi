@@ -27,17 +27,8 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 
 /-- **A binary tree on `n` taxa induces `n choose 4` quartet trees** (`sec2.1:quartet-count`). -/
 theorem card_displays_of_isBinaryTree {T : Finset (Finset X)} (hT : IsBinaryTree T) :
-    #(univ.filter fun q : QuartetTree X => Displays T q) = (Fintype.card X).choose 4 := by
-  -- a quartet tree displayed by `T` is determined by its taxa, and `T` resolves every four taxa
-  rw [← card_univ, ← card_powersetCard]
-  have hU : IsUnrootedTree T := by
-    obtain ⟨H, hH, rfl, -⟩ := hT
-    exact ⟨H, hH, rfl⟩
-  refine card_bij (fun q _ => q.taxa) (fun q _ => mem_powersetCard.2 ⟨subset_univ _, q.card_taxa⟩)
-    (fun q hq q' hq' he => hU.displays_unique (mem_filter.1 hq).2 (mem_filter.1 hq').2 he) ?_
-  intro Q hQ
-  obtain ⟨s, hs, hd⟩ := hT.exists_displays (mem_powersetCard.1 hQ).2
-  exact ⟨s, mem_filter.2 ⟨mem_univ _, hd⟩, mem_treesOn.1 hs⟩
+    #(univ.filter fun q : QuartetTree X => Displays T q) = (Fintype.card X).choose 4 :=
+  hT.card_displays_eq_choose
 
 /-- **`k` binary gene trees induce `k (n choose 4)` quartet trees** (`sec2.1:quartet-count`,
 Section 2.1). -/

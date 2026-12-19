@@ -63,9 +63,9 @@ Status of the formalization:
 | Result | Where the paper uses it | Source | Theorem in `External/` | Argument |
 | --- | --- | --- | --- | --- |
 | The multispecies coalescent with lineages sampled through a surjection `m : R → S` is the coalescent with one lineage per leaf on the extended species tree, in which the lineages of each species form a polytomy | Section 2.2: "a coalescent process on the extended tree with one sample per species leads to exactly the same distribution of gene trees as the multiple-individual process on the original species tree" | E. S. Allman, J. H. Degnan, J. A. Rhodes, J. Math. Biol. 62 (2011) 833–862, proof of Corollary 10, for at most two lineages per taxon; their J. Theor. Biol. 289 (2011) 96–106, Section 2, for any number, asserted without proof (E3) | [`External.Allman2011.rootedDist_extend`](../../AstralMulti/External/Allman2011/Extend.lean#L43), [`External.Allman2011.unrootedDist_extend`](../../AstralMulti/External/Allman2011/Extend.lean#L48) | The sources' reason, made a proof for any number of lineages: a lineage alone on the pendant edge of an individual cannot coalesce, so the forest entering the population above the individuals of a species is the forest of their singletons. Adapted from [`Phylogenetics.SpeciesTree.rootedDist_extend`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/MSC/MultiSample.lean#L429) of lean4-phylogenetics, which treats at most two |
-| On four taxa, with an internal edge of length `t > 0`, the matching unrooted gene tree has probability `1 - (2/3) e^{-t}`, each other `(1/3) e^{-t}` | Section 2.2: "the unrooted species tree topology matches the most probable unrooted gene tree (Allman et al., 2011b)" | Allman, Degnan, Rhodes 2011b, Section 4.1, and Section 5 for nonbinary species trees | [`External.Allman2011.four_unrootedDist_of_mem`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L35), [`External.Allman2011.four_unrootedDist_of_ne`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L42), [`External.Allman2011.unrootedLength_pos`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L48) | The source's, in lean4-allman2011 |
-| Marginalization: the gene trees restricted to a set of taxa follow the coalescent on the restricted species tree | Section 2.2, implicitly: the four-taxon probabilities are applied to four individuals of the extended tree | Allman, Degnan, Rhodes 2011b, Lemma 5, stated there for binary species trees | [`External.Allman2011.lemma5`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L53); its application to quartet trees, [`External.Allman2011.sum_displays_eq_restrict`](../../AstralMulti/External/Allman2011/Quartets.lean#L29) | The source's argument, in lean4-allman2011, which proves it for any species tree: the application to the extended tree, which has polytomies when a species has three individuals or more, needs this generality. The application to quartet trees is lean4-astral's argument in its proof of Theorem 2 of Mirarab et al. 2014 |
-| A quartet tree displayed by a binary tree is associated to the tripartitions of exactly two of its nodes; one that is not displayed, to none | Section 2.3: an important quartet is counted "exactly twice, just like single individual ASTRAL" | S. Mirarab et al., Bioinformatics 30 (2014) i541–i548, Supplement, Lemma 1 (the case of a quartet tree that is not displayed is added) | [`External.Mirarab2014.lemma1_rooted`](../../AstralMulti/External/Mirarab2014/Lemma1.lean#L31) | [`Phylogenetics.IsHierarchy.card_filter_isAnchorOf`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/AstralDP.lean#L474) of lean4-phylogenetics, the rooted form of lean4-astral's [`Astral.lemma1`](https://github.com/formal-phylogenetics/lean4-astral/blob/d68d0b0231e9543312c152d9680689a1b6442fc6/Astral/Approach/Tripartitions.lean#L168) |
+| On four taxa, with an internal edge of length `t > 0`, the matching unrooted gene tree has probability `1 - (2/3) e^{-t}`, each other `(1/3) e^{-t}` | Section 2.2: "the unrooted species tree topology matches the most probable unrooted gene tree (Allman et al., 2011b)" | Allman, Degnan, Rhodes 2011b, Section 4.1, and Section 5 for nonbinary species trees | [`External.Allman2011.four_unrootedDist_of_mem`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L33), [`External.Allman2011.four_unrootedDist_of_ne`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L40), [`External.Allman2011.unrootedLength_pos`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L46) | The source's, in lean4-allman2011 |
+| Marginalization: the gene trees restricted to a set of taxa follow the coalescent on the restricted species tree | Section 2.2, implicitly: the four-taxon probabilities are applied to four individuals of the extended tree | Allman, Degnan, Rhodes 2011b, Lemma 5, stated there for binary species trees | [`External.Allman2011.lemma5`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/External/Allman2011/Lemma5.lean#L27) (lean4-astral's restatement); its application to quartet trees, [`External.Allman2011.sum_displays_eq_restrict`](../../AstralMulti/External/Allman2011/Quartets.lean#L27) | The source's argument, in lean4-allman2011, which proves it for any species tree: the application to the extended tree, which has polytomies when a species has three individuals or more, needs this generality. The application to quartet trees is lean4-astral's theorem, in its proof of Theorem 2 of Mirarab et al. 2014 |
+| A quartet tree displayed by a binary tree is associated to the tripartitions of exactly two of its nodes; one that is not displayed, to none | Section 2.3: an important quartet is counted "exactly twice, just like single individual ASTRAL" | S. Mirarab et al., Bioinformatics 30 (2014) i541–i548, Supplement, Lemma 1 (the case of a quartet tree that is not displayed is added) | [`External.Mirarab2014.lemma1_rooted`](../../AstralMulti/External/Mirarab2014/Lemma1.lean#L31) | [`Phylogenetics.IsHierarchy.card_filter_isAnchorOf`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/AstralDP.lean#L474) of lean4-phylogenetics, the rooted form of lean4-astral's [`Astral.lemma1`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/Approach/Tripartitions.lean#L168) |
 | The strong law of large numbers for gene trees; an event that holds almost surely for all large `k` has probability tending to `1` | Section 2.2: "the same argument used to prove ASTRAL statistically consistent … (Mirarab et al., 2014) can be used here …" | Mirarab et al. 2014, proof of Theorem 2 | [`External.Mirarab2014.ae_tendsto_freq`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L29), [`External.Mirarab2014.tendsto_measure_of_ae_eventually`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L37) | lean4-astral's |
 | The maximum-likelihood length of a branch from the fraction `z` of its quartets that agree with the species tree is `-ln (3/2)(1 - z)` when `z ≥ 1/3`, and `0` otherwise | Section 2.5: ASTRAL estimates "the ML branch length as `-ln (3/2)(1 - ∑ qᵢ/k)`" | E. Sayyari, S. Mirarab, Mol. Biol. Evol. 33 (2016) 1654–1668, "Calculation of branch length" | [`External.SayyariMirarab2016.mlLength_spec`](../../AstralMulti/External/SayyariMirarab2016/BranchLength.lean#L73) | The formalization's own: the inequality `log x ≤ x - 1`, with equality only at `x = 1` (Gibbs' inequality), applied to the log-likelihood as a function of `e^{-d}`; it also gives uniqueness. The source's proof, in its supplementary material (Section 3.3: the log-likelihood is concave, its stationary point is `-ln (3/2)(1 - z)`, and the estimate is the larger of it and `0`), is not followed: the paper uses only the statement |
 
@@ -73,12 +73,12 @@ Status of the formalization:
 
 | Fact | Where | In the formalization |
 | --- | --- | --- |
-| A binary tree is determined by its quartet trees | Consistency: the maximum of the score is unique; the output on identical gene trees | [`Phylogenetics.subset_of_forall_displays`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Splits.lean#L1074) (lean4-phylogenetics), through lean4-astral's [`Astral.eq_of_forall_displays`](https://github.com/formal-phylogenetics/lean4-astral/blob/d68d0b0231e9543312c152d9680689a1b6442fc6/Astral/Approach/Theorem1.lean#L153) |
+| A binary tree is determined by its quartet trees | Consistency: the maximum of the score is unique; the output on identical gene trees | [`Phylogenetics.IsBinaryTree.eq_of_forall_displays`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Splits.lean#L1094) (lean4-phylogenetics), and for the unique maximum through [`PhyloAstral.quartetSupport_lt_of_dominates`](https://github.com/formal-phylogenetics/lean4-phylo-astral/blob/9f4fce8967142ce568d8c8abc0f677708145a2fe/PhyloAstral/Dominance.lean#L56) (lean4-phylo-astral) |
 | Every quartet tree on four species is displayed by some binary species tree | Section 2.2, important quartets | [`AstralMulti.exists_isBinaryTree_displays`](../../AstralMulti/Extend.lean#L484), from the binary completion of a forest, [`Phylogenetics.exists_binary_completion`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Coalescent/BinaryForest.lean#L353) |
 | Every binary rooted gene tree has positive probability under the multispecies coalescent | Consistency with the search space of Section 2.4 | [`Phylogenetics.geneTreeDist_pos`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/NMSC/Basic.lean#L75) (lean4-phylogenetics) |
 | An unrooted tree is a family of pairwise compatible splits; one that displays a quartet tree on every four taxa is binary | Section 1, the species tree of a constrained tree on the individuals | [`Phylogenetics.isUnrootedTree_iff`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Splits.lean#L184), [`Phylogenetics.isBinaryTree_of_forall_displays`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Detach.lean#L177) (lean4-phylogenetics) |
-| A binary unrooted tree on `n` taxa has `2(2n - 3)` sides of splits | Section 3.4, FN rate and NRF | [`Phylogenetics.counts_card_unroot`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Hierarchy/Counts.lean#L216) (lean4-phylogenetics) |
-| The multispecies coalescent defines a probability distribution; independent copies of a random gene tree exist | The model of Section 2.2 | [`Allman2011.rootedDist_nonneg`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/23a7a2c97e4ed486efd8b64a05c6a9097352b8ef/Allman2011/Model.lean#L43), [`Allman2011.rootedDist_sum`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/23a7a2c97e4ed486efd8b64a05c6a9097352b8ef/Allman2011/Model.lean#L49) (lean4-allman2011), `MeasureTheory.Measure.infinitePi` (Mathlib), in [`AstralMulti.exists_isMultiSample`](../../AstralMulti/Consistency.lean#L81) |
+| Two binary unrooted trees on the same taxa have as many internal edges, so for them the FN rate is the normalized Robinson–Foulds distance | Section 3.4, FN rate and NRF | [`Phylogenetics.fnRate_eq_nrfDistance`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/RobinsonFoulds.lean#L173), on the rational rates [`Phylogenetics.fnRate`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/RobinsonFoulds.lean#L143) and [`Phylogenetics.nrfDistance`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/RobinsonFoulds.lean#L148), which are this repository's as real numbers ([`AstralMulti.fnRate_eq_cast_fnRate`](../../AstralMulti/Evaluation.lean#L48), [`AstralMulti.nrfDistance_eq_cast_nrfDistance`](../../AstralMulti/Evaluation.lean#L54)) (lean4-phylogenetics) |
+| The multispecies coalescent defines a probability distribution; independent copies of a random gene tree exist | The model of Section 2.2 | [`Allman2011.rootedDist_nonneg`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/8341cf2f2d091844533c8b948ea62e132c064640/Allman2011/Model.lean#L43), [`Allman2011.rootedDist_sum`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/8341cf2f2d091844533c8b948ea62e132c064640/Allman2011/Model.lean#L49) (lean4-allman2011), `MeasureTheory.Measure.infinitePi` (Mathlib), in [`AstralMulti.exists_isMultiSample`](../../AstralMulti/Consistency.lean#L83) |
 
 ### Does the paper use each cited result correctly?
 
@@ -87,7 +87,7 @@ Status of the formalization:
 | Allman, Degnan, Rhodes 2011b, Corollary 10 | Section 2.2 | Cited for a step of its proof, made there for at most two lineages per taxon; the general form is asserted in Allman et al. 2011a. Correct: it holds for any number (E3) |
 | Allman, Degnan, Rhodes 2011b, the most probable unrooted gene tree on four taxa | Section 2.2 | Correct. For an important quartet and a binary species tree the restricted four-taxon tree is binary; the marginalization that gives it is applied to the extended tree, which has polytomies, so it needs Lemma 5 for nonbinary species trees, which the source states for binary ones (E4) |
 | Mirarab et al. 2014, Lemma 1 and Theorem 2 | Sections 2.2 and 2.3 | Correct; the argument of Theorem 2 applies once the quartet trees of individuals are grouped by their species quartet tree (E4), for a binary species tree (E5) |
-| Mirarab and Warnow 2015 (ASTRAL-II), Eq. 2, the weight `w` of a tripartition | Sections 2.1 and 2.3 | Correct: `w(X\|Y\|Z)` counts the quartet trees with one cherry split between two parts and the other in the third ([`AstralMulti.isAnchoredAt_quartetTree_iff`](../../AstralMulti/Recursion.lean#L147), [`AstralMulti.displays_of_isAnchoredAt`](../../AstralMulti/Background.lean#L53)) |
+| Mirarab and Warnow 2015 (ASTRAL-II), Eq. 2, the weight `w` of a tripartition | Sections 2.1 and 2.3 | Correct: `w(X\|Y\|Z)` counts the quartet trees with one cherry split between two parts and the other in the third ([`AstralMulti.isAnchoredAt_quartetTree_iff`](../../AstralMulti/Recursion.lean#L147), [`AstralMulti.displays_of_isAnchoredAt`](../../AstralMulti/Background.lean#L44)) |
 | Sayyari and Mirarab 2016, the maximum-likelihood branch length | Section 2.5 | Applied without the source's condition `z ≥ 1/3` (E11) |
 
 The other citations give context and are not used in proofs: the NP-hardness of the quartet problem
@@ -108,9 +108,9 @@ holds: a binary tree on the individuals in which every species is monophyletic c
 species tree; its score is the quartet score of that species tree plus a part that depends only on
 its sides within the species; and those sides can be grafted onto any binary species tree. So a
 species tree has the largest quartet score exactly when it is the species tree of a best constrained
-tree on the individuals ([`AstralMulti.isMax_quartetScore_iff`](../../AstralMulti/Introduction.lean#L592), with
-[`AstralMulti.isBinaryTree_collapse`](../../AstralMulti/Introduction.lean#L348), [`AstralMulti.exists_graft`](../../AstralMulti/Introduction.lean#L419) and
-[`AstralMulti.treeScore_sub_quartetScore`](../../AstralMulti/Introduction.lean#L557)).
+tree on the individuals ([`AstralMulti.isMax_quartetScore_iff`](../../AstralMulti/Introduction.lean#L582), with
+[`AstralMulti.isBinaryTree_collapse`](../../AstralMulti/Introduction.lean#L338), [`AstralMulti.exists_graft`](../../AstralMulti/Introduction.lean#L409) and
+[`AstralMulti.treeScore_sub_quartetScore`](../../AstralMulti/Introduction.lean#L547)).
 
 ### E2. Sections 2.1 and 2.2: two definitions of the quartet score
 
@@ -121,7 +121,7 @@ gene tree that leaves unresolved a set with three or four individuals of one spe
 every extended tree. Among binary species trees the two differ by a quantity that does not depend on
 the species tree, so the optimization is the same; for a nonbinary species tree, Eq. (2) also counts
 the gene trees that leave unresolved the important quartets that the species tree leaves unresolved.
-The formalization follows Eq. (2) ([`AstralMulti.quartetScore`](../../AstralMulti/QuartetScore.lean#L64)).
+The formalization follows Eq. (2) ([`AstralMulti.quartetScore`](../../AstralMulti/QuartetScore.lean#L65)).
 
 ### E3. Section 2.2: the identity of the two coalescent processes
 
@@ -139,7 +139,7 @@ individuals of each species as a polytomy, is the definition of Allman, Degnan, 
 checks that the probability of such a gene tree under the multispecies coalescent on the extended
 species tree is exactly the same as the probability of the gene tree under a multiple individual
 sampling scheme on the species tree". The identity holds for any number of individuals, by the reason
-the sources give ([`External.Allman2011.rootedDist_extend`](../../AstralMulti/External/Allman2011/Extend.lean#L43); [`AstralMulti.isMultiSample_iff`](../../AstralMulti/Consistency.lean#L118)).
+the sources give ([`External.Allman2011.rootedDist_extend`](../../AstralMulti/External/Allman2011/Extend.lean#L43); [`AstralMulti.isMultiSample_iff`](../../AstralMulti/Consistency.lean#L120)).
 
 ### E4. Section 2.2: the consistency argument
 
@@ -153,27 +153,27 @@ holds, with steps that the text leaves out:
    restricted to them (the marginalization, Lemma 5 of Allman et al. 2011b, not cited, and applied to
    an extended tree that has polytomies when a species has three individuals or more), and the
    four-taxon probabilities apply to that restricted tree, a species tree on four leaves with an
-   internal edge of positive length ([`AstralMulti.displayCF_lt_of_important`](../../AstralMulti/Consistency.lean#L136));
+   internal edge of positive length ([`AstralMulti.displayCF_lt_of_important`](../../AstralMulti/Consistency.lean#L138));
 2. the score is a weighted quartet score of the species tree, with the weight of a species quartet
    tree the total weight of the quartet trees of individuals of four species that map to it, plus a
    quantity that does not depend on the species tree; the margins of Mirarab et al.'s argument are
    between these grouped weights, and each grouped margin is a sum over the sets of one individual of
-   each of the four species of positive margins ([`AstralMulti.unique_max`](../../AstralMulti/Consistency.lean#L479));
+   each of the four species of positive margins ([`AstralMulti.unique_max`](../../AstralMulti/Consistency.lean#L435));
 3. the algorithm returns an optimum of the score, which Section 2.3 shows after the claim
-   ([`AstralMulti.consistency`](../../AstralMulti/Consistency.lean#L494) uses [`AstralMulti.dp_optimal`](../../AstralMulti/Recursion.lean#L1121));
+   ([`AstralMulti.consistency`](../../AstralMulti/Consistency.lean#L450) uses [`AstralMulti.dp_optimal`](../../AstralMulti/Recursion.lean#L1121));
 4. with the search space of Section 2.4, built from subsampled gene trees, Mirarab et al.'s argument
    for the default mode: with probability tending to one some gene tree has every species
    monophyletic and the topology of the species tree, so that each of its subsampled trees, their
    greedy consensus and its extension give the species tree's bipartitions
-   ([`AstralMulti.consistency_default`](../../AstralMulti/DefaultMode.lean#L341)), as Legried et al. (2021) and Hill, Legried, Roch (2022) argue
+   ([`AstralMulti.consistency_default`](../../AstralMulti/DefaultMode.lean#L326)), as Legried et al. (2021) and Hill, Legried, Roch (2022) argue
    for ASTRAL-multi's default version.
 
 ### E5. Section 2.2: consistency needs a binary species tree
 
 The dynamic program returns binary trees, so it cannot return a species tree with a polytomy, and the
 statement "ASTRAL is a statistically consistent estimator of the species tree" needs a binary species
-tree, as for single-individual ASTRAL. The formalization assumes it ([`AstralMulti.consistency`](../../AstralMulti/Consistency.lean#L494),
-[`AstralMulti.consistency_exact`](../../AstralMulti/Consistency.lean#L522), [`AstralMulti.consistency_default`](../../AstralMulti/DefaultMode.lean#L341)). Section 4 gives the
+tree, as for single-individual ASTRAL. The formalization assumes it ([`AstralMulti.consistency`](../../AstralMulti/Consistency.lean#L450),
+[`AstralMulti.consistency_exact`](../../AstralMulti/Consistency.lean#L478), [`AstralMulti.consistency_default`](../../AstralMulti/DefaultMode.lean#L326)). Section 4 gives the
 counterexample.
 
 ### E6. Section 2.3: a trivial quartet of three species is counted once
@@ -257,13 +257,13 @@ The left and middle panels of Fig. 1 draw the species tree `((α, (β, γ)), δ)
 `1`–`4` of `α`, `5, 6, 8` of `β`, `9`–`11` of `γ` and `12`–`15` of `δ`; unrooted, it has the split
 `αδ | βγ`, and the node next to `α` separates `{α}`, `{β, γ}` and `{δ}`. The right panel, the "unrooted
 extended species tree", has the split `αβ | γδ` instead, with `X = {5, 6, 8}` and `Y = {9, …, 15}` on
-the two sides of the semi-terminal branch `B` of `s = α` ([`AstralMulti.Figure1.fig1_drawn_ne`](../../AstralMulti/Figure1.lean#L90); the
+the two sides of the semi-terminal branch `B` of `s = α` ([`AstralMulti.Figure1.fig1_drawn_ne`](../../AstralMulti/Figure1.lean#L84); the
 formalization names the species `0` to `3`). The example of Section 2.5, "`{1, 2, 5, 9}` in Fig. 1",
 of a quartet whose length is that of `B`, holds for the right panel
-([`AstralMulti.Figure1.fig1_around_drawn`](../../AstralMulti/Figure1.lean#L97)) and not for the tree of the left panels, where `5` and `9`
-are on one side ([`AstralMulti.Figure1.fig1_around_rooted`](../../AstralMulti/Figure1.lean#L110)). The other examples of the text and the
-caption hold ([`AstralMulti.Figure1.fig1_important`](../../AstralMulti/Figure1.lean#L50), [`AstralMulti.Figure1.fig1_trivial_resolved`](../../AstralMulti/Figure1.lean#L61),
-[`AstralMulti.Figure1.fig1_trivial_unresolved`](../../AstralMulti/Figure1.lean#L79)).
+([`AstralMulti.Figure1.fig1_around_drawn`](../../AstralMulti/Figure1.lean#L91)) and not for the tree of the left panels, where `5` and `9`
+are on one side ([`AstralMulti.Figure1.fig1_around_rooted`](../../AstralMulti/Figure1.lean#L104)). The other examples of the text and the
+caption hold ([`AstralMulti.Figure1.fig1_important`](../../AstralMulti/Figure1.lean#L50), [`AstralMulti.Figure1.fig1_trivial_resolved`](../../AstralMulti/Figure1.lean#L55),
+[`AstralMulti.Figure1.fig1_trivial_unresolved`](../../AstralMulti/Figure1.lean#L73)).
 
 ### E13. Typos
 
@@ -282,7 +282,7 @@ caption hold ([`AstralMulti.Figure1.fig1_important`](../../AstralMulti/Figure1.l
 
 | Where | Missing hypothesis | Counterexample without it | In the formalization |
 | --- | --- | --- | --- |
-| Section 2.2, consistency (E5) | The species tree is binary | A species tree with a polytomy on four species `a, b, c, d`: every tree the dynamic program returns is binary, so it differs from the species tree for every input | `hσ : σ.IsBinary` in [`AstralMulti.consistency`](../../AstralMulti/Consistency.lean#L494) and [`AstralMulti.unique_max`](../../AstralMulti/Consistency.lean#L479) |
+| Section 2.2, consistency (E5) | The species tree is binary | A species tree with a polytomy on four species `a, b, c, d`: every tree the dynamic program returns is binary, so it differs from the species tree for every input | `hσ : σ.IsBinary` in [`AstralMulti.consistency`](../../AstralMulti/Consistency.lean#L450) and [`AstralMulti.unique_max`](../../AstralMulti/Consistency.lean#L435) |
 | Section 2.5, terminal branches (E9) | The species has at least two individuals, and at least two individuals are outside it | A species with one individual: its branch is the pendant edge of that individual. Two species, `s` with two individuals and one other with one: `m⁻¹(s)` has a single individual on its other side | `h2`, `h2'` in [`AstralMulti.lift_singleton_mem_internalSides`](../../AstralMulti/BranchLength.lean#L145) |
 | Section 2.5, the maximum-likelihood formula (E11) | `∑ qᵢ/k ≥ 1/3` | `∑ qᵢ/k = 0`: the formula gives `-ln (3/2) < 0`, the maximum-likelihood length is `0` | `h13` in [`AstralMulti.mlLength_eq`](../../AstralMulti/BranchLength.lean#L528) |
 
@@ -290,7 +290,7 @@ caption hold ([`AstralMulti.Figure1.fig1_important`](../../AstralMulti/Figure1.l
 
 | Result | Hypothesis that is not needed | Lean |
 | --- | --- | --- |
-| Section 2.2: on an important quartet the species tree's topology is the most probable ([`AstralMulti.displayCF_lt_of_important`](../../AstralMulti/Consistency.lean#L136)) | The four individuals of four species, and a binary species tree: the quartet tree that the extended tree displays is the most probable on its four individuals whenever it is resolved there, also for two individuals of one species (whose pendant edge has positive length) | Dropped |
+| Section 2.2: on an important quartet the species tree's topology is the most probable ([`AstralMulti.displayCF_lt_of_important`](../../AstralMulti/Consistency.lean#L138)) | The four individuals of four species, and a binary species tree: the quartet tree that the extended tree displays is the most probable on its four individuals whenever it is resolved there, also for two individuals of one species (whose pendant edge has positive length) | Dropped |
 | Section 2.5: the internal path of a quartet around a semi-terminal branch ([`AstralMulti.around_semiTerminal`](../../AstralMulti/BranchLength.lean#L170)) | That the species tree is an unrooted tree: the vertex partition at the node next to the species suffices | Dropped |
 
 The Challenge keeps the paper's hypotheses.
@@ -306,7 +306,7 @@ The Challenge keeps the paper's hypotheses.
   [`AstralMulti.collapse`](../../AstralMulti/Model.lean#L63) removes the terminal branches.
 - A gene tree is given by its leaf set `Rᵢ ⊆ R`, nonempty, and the sides of its splits
   ([`AstralMulti.IsTreeOn`](../../AstralMulti/Model.lean#L57)). The restriction `t|Q` to four taxa is the set of quartet trees on `Q` that
-  `t` displays ([`AstralMulti.topologyOn`](../../AstralMulti/QuartetScore.lean#L47)), one if resolved and none if not; "topologically identical"
+  `t` displays ([`AstralMulti.topologyOn`](../../AstralMulti/QuartetScore.lean#L48)), one if resolved and none if not; "topologically identical"
   is equality of these sets.
 - Trivial and important quartets quantify over the extended trees of binary species trees, the trees
   that ASTRAL returns. A gene tree's topology on `Q` "contradicts" an extended tree when the two are
@@ -325,7 +325,7 @@ The Challenge keeps the paper's hypotheses.
   whatever ASTRAL-III's heuristics add that keeps each species whole and is closed under complement.
 - Gene trees are an independent sequence with the law of the multispecies coalescent on a species tree
   with positive edge lengths, pendant edges included, and the individuals sampled through `m`
-  ([`AstralMulti.IsMultiSample`](../../AstralMulti/Consistency.lean#L55)). Statistical consistency means that the probability that ASTRAL-multi
+  ([`AstralMulti.IsMultiSample`](../../AstralMulti/Consistency.lean#L56)). Statistical consistency means that the probability that ASTRAL-multi
   returns the extended species tree tends to `1`.
 - The maximum-likelihood branch length is Sayyari and Mirarab's, for a fraction `z` of agreeing
   quartets, with the alternatives' counts entering through their sum.
@@ -341,7 +341,7 @@ Every formal proof follows the paper's argument where the paper gives one. The r
 
 | Result | The paper's argument | The formalization's | Why |
 | --- | --- | --- | --- |
-| `sec2.2:most-probable` | The four-taxon probabilities of Allman et al. applied to an important quartet | The same, through the marginalization to four individuals (Lemma 5 of Allman et al., [`External.Allman2011.sum_displays_eq_restrict`](../../AstralMulti/External/Allman2011/Quartets.lean#L29)) | The paper uses the marginalization without citing it (E4) |
+| `sec2.2:most-probable` | The four-taxon probabilities of Allman et al. applied to an important quartet | The same, through the marginalization to four individuals (Lemma 5 of Allman et al., [`External.Allman2011.sum_displays_eq_restrict`](../../AstralMulti/External/Allman2011/Quartets.lean#L27)) | The paper uses the marginalization without citing it (E4) |
 | `sec2.2:consistency` | Mirarab et al.'s argument | The same, with the optimality of the dynamic program | The paper's claim is about the algorithm, and Section 2.3 shows that it optimizes the score, as Mirarab et al. use their Theorem 1 (E4) |
 | `sec2.3:le2-never`, `sec2.3:three-once` | The parts of the scored tripartitions keep each species whole (`sec2.3:sides`) | The counts are stated on lifted tripartitions, whose parts keep each species whole by definition; `sec2.3:sides` enters through `sec2.3:extended` | A choice of representation (Section 6) |
 | `sec2.3:optimizes` | "it does not matter if we count a given trivial quartet, as long as we either always count it or always ignore it" | The same, with the constancy of the part of the score on trivial quartets (Section 2.2) | The paper leaves the constancy implicit |
@@ -355,24 +355,24 @@ Generated from [`scripts/Audit.lean`](../../scripts/Audit.lean).
 
 | Result | Lean | Results from prior work used | Axioms |
 | --- | --- | --- | --- |
-| Sec. 1, monophyly | [`AstralMulti.isMax_quartetScore_iff`](../../AstralMulti/Introduction.lean#L592) | – | propext, Classical.choice, Quot.sound |
+| Sec. 1, monophyly | [`AstralMulti.isMax_quartetScore_iff`](../../AstralMulti/Introduction.lean#L582) | – | propext, Classical.choice, Quot.sound |
 | Sec. 2.1, quartet count, one tree | [`AstralMulti.card_displays_of_isBinaryTree`](../../AstralMulti/Background.lean#L29) | – | propext, Classical.choice, Quot.sound |
-| Sec. 2.1, quartet count | [`AstralMulti.sum_card_displays`](../../AstralMulti/Background.lean#L44) | – | propext, Classical.choice, Quot.sound |
-| Sec. 2.1, w | [`AstralMulti.displays_of_isAnchoredAt`](../../AstralMulti/Background.lean#L53) | – | propext, Classical.choice, Quot.sound |
-| Sec. 2.2, important | [`AstralMulti.isImportant_of_card_image`](../../AstralMulti/QuartetScore.lean#L302) | – | propext, Classical.choice, Quot.sound |
-| Sec. 2.2, three species | [`AstralMulti.topologyOn_extend_of_three`](../../AstralMulti/QuartetScore.lean#L330) | – | propext, Classical.choice, Quot.sound |
-| Sec. 2.2, two and two | [`AstralMulti.topologyOn_extend_of_two_two`](../../AstralMulti/QuartetScore.lean#L339) | – | propext, Classical.choice, Quot.sound |
-| Sec. 2.2, unresolved | [`AstralMulti.topologyOn_extend_of_three_le`](../../AstralMulti/QuartetScore.lean#L349) | – | propext, Classical.choice, Quot.sound |
-| Sec. 2.2, trivial, topology | [`AstralMulti.topologyOn_extend_eq_of_card_image_le`](../../AstralMulti/QuartetScore.lean#L376) | – | propext, Classical.choice, Quot.sound |
-| Sec. 2.2, trivial | [`AstralMulti.isTrivial_of_card_image_le`](../../AstralMulti/QuartetScore.lean#L436) | – | propext, Classical.choice, Quot.sound |
-| Sec. 2.2, important iff | [`AstralMulti.isImportant_iff`](../../AstralMulti/QuartetScore.lean#L448) | – | propext, Classical.choice, Quot.sound |
-| Sec. 2.2, trivial iff | [`AstralMulti.isTrivial_iff`](../../AstralMulti/QuartetScore.lean#L460) | – | propext, Classical.choice, Quot.sound |
-| Sec. 2.2, inconsequential | [`AstralMulti.quartetScore_sub`](../../AstralMulti/QuartetScore.lean#L503) | – | propext, Classical.choice, Quot.sound |
-| Sec. 2.2, extended tree | [`AstralMulti.isMultiSample_iff`](../../AstralMulti/Consistency.lean#L118) | [`External.Allman2011.rootedDist_extend`](../../AstralMulti/External/Allman2011/Extend.lean#L43) | propext, Classical.choice, Quot.sound |
-| Sec. 2.2, most probable | [`AstralMulti.displayCF_lt_of_important`](../../AstralMulti/Consistency.lean#L136) | [`External.Allman2011.rootedDist_extend`](../../AstralMulti/External/Allman2011/Extend.lean#L43), [`External.Allman2011.four_unrootedDist_of_mem`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L35), [`External.Allman2011.four_unrootedDist_of_ne`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L42), [`External.Allman2011.unrootedLength_pos`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L48), [`External.Allman2011.sum_displays_eq_restrict`](../../AstralMulti/External/Allman2011/Quartets.lean#L29) | propext, Classical.choice, Quot.sound |
-| Sec. 2.2, unique max | [`AstralMulti.unique_max`](../../AstralMulti/Consistency.lean#L479) | [`External.Mirarab2014.ae_tendsto_freq`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L29), [`External.Mirarab2014.tendsto_measure_of_ae_eventually`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L37), [`External.Allman2011.rootedDist_extend`](../../AstralMulti/External/Allman2011/Extend.lean#L43), [`External.Allman2011.four_unrootedDist_of_mem`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L35), [`External.Allman2011.four_unrootedDist_of_ne`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L42), [`External.Allman2011.unrootedLength_pos`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L48), [`External.Allman2011.sum_displays_eq_restrict`](../../AstralMulti/External/Allman2011/Quartets.lean#L29) | propext, Classical.choice, Quot.sound |
-| Sec. 2.2, consistency | [`AstralMulti.consistency`](../../AstralMulti/Consistency.lean#L494) | [`External.Mirarab2014.lemma1_rooted`](../../AstralMulti/External/Mirarab2014/Lemma1.lean#L31), [`External.Mirarab2014.ae_tendsto_freq`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L29), [`External.Mirarab2014.tendsto_measure_of_ae_eventually`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L37), [`External.Allman2011.rootedDist_extend`](../../AstralMulti/External/Allman2011/Extend.lean#L43), [`External.Allman2011.four_unrootedDist_of_mem`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L35), [`External.Allman2011.four_unrootedDist_of_ne`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L42), [`External.Allman2011.unrootedLength_pos`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L48), [`External.Allman2011.sum_displays_eq_restrict`](../../AstralMulti/External/Allman2011/Quartets.lean#L29) | propext, Classical.choice, Quot.sound |
-| Sec. 2.2, consistency, exact | [`AstralMulti.consistency_exact`](../../AstralMulti/Consistency.lean#L522) | [`External.Mirarab2014.lemma1_rooted`](../../AstralMulti/External/Mirarab2014/Lemma1.lean#L31), [`External.Mirarab2014.ae_tendsto_freq`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L29), [`External.Mirarab2014.tendsto_measure_of_ae_eventually`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L37), [`External.Allman2011.rootedDist_extend`](../../AstralMulti/External/Allman2011/Extend.lean#L43), [`External.Allman2011.four_unrootedDist_of_mem`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L35), [`External.Allman2011.four_unrootedDist_of_ne`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L42), [`External.Allman2011.unrootedLength_pos`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L48), [`External.Allman2011.sum_displays_eq_restrict`](../../AstralMulti/External/Allman2011/Quartets.lean#L29) | propext, Classical.choice, Quot.sound |
+| Sec. 2.1, quartet count | [`AstralMulti.sum_card_displays`](../../AstralMulti/Background.lean#L35) | – | propext, Classical.choice, Quot.sound |
+| Sec. 2.1, w | [`AstralMulti.displays_of_isAnchoredAt`](../../AstralMulti/Background.lean#L44) | – | propext, Classical.choice, Quot.sound |
+| Sec. 2.2, important | [`AstralMulti.isImportant_of_card_image`](../../AstralMulti/QuartetScore.lean#L297) | – | propext, Classical.choice, Quot.sound |
+| Sec. 2.2, three species | [`AstralMulti.topologyOn_extend_of_three`](../../AstralMulti/QuartetScore.lean#L325) | – | propext, Classical.choice, Quot.sound |
+| Sec. 2.2, two and two | [`AstralMulti.topologyOn_extend_of_two_two`](../../AstralMulti/QuartetScore.lean#L334) | – | propext, Classical.choice, Quot.sound |
+| Sec. 2.2, unresolved | [`AstralMulti.topologyOn_extend_of_three_le`](../../AstralMulti/QuartetScore.lean#L344) | – | propext, Classical.choice, Quot.sound |
+| Sec. 2.2, trivial, topology | [`AstralMulti.topologyOn_extend_eq_of_card_image_le`](../../AstralMulti/QuartetScore.lean#L371) | – | propext, Classical.choice, Quot.sound |
+| Sec. 2.2, trivial | [`AstralMulti.isTrivial_of_card_image_le`](../../AstralMulti/QuartetScore.lean#L431) | – | propext, Classical.choice, Quot.sound |
+| Sec. 2.2, important iff | [`AstralMulti.isImportant_iff`](../../AstralMulti/QuartetScore.lean#L443) | – | propext, Classical.choice, Quot.sound |
+| Sec. 2.2, trivial iff | [`AstralMulti.isTrivial_iff`](../../AstralMulti/QuartetScore.lean#L455) | – | propext, Classical.choice, Quot.sound |
+| Sec. 2.2, inconsequential | [`AstralMulti.quartetScore_sub`](../../AstralMulti/QuartetScore.lean#L498) | – | propext, Classical.choice, Quot.sound |
+| Sec. 2.2, extended tree | [`AstralMulti.isMultiSample_iff`](../../AstralMulti/Consistency.lean#L120) | [`External.Allman2011.rootedDist_extend`](../../AstralMulti/External/Allman2011/Extend.lean#L43) | propext, Classical.choice, Quot.sound |
+| Sec. 2.2, most probable | [`AstralMulti.displayCF_lt_of_important`](../../AstralMulti/Consistency.lean#L138) | [`External.Allman2011.rootedDist_extend`](../../AstralMulti/External/Allman2011/Extend.lean#L43), [`External.Allman2011.four_unrootedDist_of_mem`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L33), [`External.Allman2011.four_unrootedDist_of_ne`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L40), [`External.Allman2011.unrootedLength_pos`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L46), [`External.Allman2011.sum_displays_eq_restrict`](../../AstralMulti/External/Allman2011/Quartets.lean#L27) | propext, Classical.choice, Quot.sound |
+| Sec. 2.2, unique max | [`AstralMulti.unique_max`](../../AstralMulti/Consistency.lean#L435) | [`External.Mirarab2014.ae_tendsto_freq`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L29), [`External.Mirarab2014.tendsto_measure_of_ae_eventually`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L37), [`External.Allman2011.rootedDist_extend`](../../AstralMulti/External/Allman2011/Extend.lean#L43), [`External.Allman2011.four_unrootedDist_of_mem`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L33), [`External.Allman2011.four_unrootedDist_of_ne`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L40), [`External.Allman2011.unrootedLength_pos`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L46), [`External.Allman2011.sum_displays_eq_restrict`](../../AstralMulti/External/Allman2011/Quartets.lean#L27) | propext, Classical.choice, Quot.sound |
+| Sec. 2.2, consistency | [`AstralMulti.consistency`](../../AstralMulti/Consistency.lean#L450) | [`External.Mirarab2014.lemma1_rooted`](../../AstralMulti/External/Mirarab2014/Lemma1.lean#L31), [`External.Mirarab2014.ae_tendsto_freq`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L29), [`External.Mirarab2014.tendsto_measure_of_ae_eventually`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L37), [`External.Allman2011.rootedDist_extend`](../../AstralMulti/External/Allman2011/Extend.lean#L43), [`External.Allman2011.four_unrootedDist_of_mem`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L33), [`External.Allman2011.four_unrootedDist_of_ne`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L40), [`External.Allman2011.unrootedLength_pos`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L46), [`External.Allman2011.sum_displays_eq_restrict`](../../AstralMulti/External/Allman2011/Quartets.lean#L27) | propext, Classical.choice, Quot.sound |
+| Sec. 2.2, consistency, exact | [`AstralMulti.consistency_exact`](../../AstralMulti/Consistency.lean#L478) | [`External.Mirarab2014.lemma1_rooted`](../../AstralMulti/External/Mirarab2014/Lemma1.lean#L31), [`External.Mirarab2014.ae_tendsto_freq`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L29), [`External.Mirarab2014.tendsto_measure_of_ae_eventually`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L37), [`External.Allman2011.rootedDist_extend`](../../AstralMulti/External/Allman2011/Extend.lean#L43), [`External.Allman2011.four_unrootedDist_of_mem`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L33), [`External.Allman2011.four_unrootedDist_of_ne`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L40), [`External.Allman2011.unrootedLength_pos`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L46), [`External.Allman2011.sum_displays_eq_restrict`](../../AstralMulti/External/Allman2011/Quartets.lean#L27) | propext, Classical.choice, Quot.sound |
 | Sec. 2.3, recursion | [`AstralMulti.dpWeight_le_multiValue`](../../AstralMulti/Recursion.lean#L459) | – | propext, Classical.choice, Quot.sound |
 | Sec. 2.3, counting rule | [`AstralMulti.isAnchoredAt_quartetTree_iff`](../../AstralMulti/Recursion.lean#L147) | – | propext, Classical.choice, Quot.sound |
 | Sec. 2.3, species in one part | [`AstralMulti.isSpeciesClosed_parts`](../../AstralMulti/Recursion.lean#L223) | – | propext, Classical.choice, Quot.sound |
@@ -389,7 +389,7 @@ Generated from [`scripts/Audit.lean`](../../scripts/Audit.lean).
 | Sec. 2.4, search space | [`AstralMulti.extendedSearchSpace_spec`](../../AstralMulti/SearchSpace.lean#L177) | – | propext, Classical.choice, Quot.sound |
 | Sec. 2.4, one round | [`AstralMulti.defaultRounds_of_le_one`](../../AstralMulti/SearchSpace.lean#L208) | – | propext, Classical.choice, Quot.sound |
 | Sec. 2.4, rounds | [`AstralMulti.defaultRounds_examples`](../../AstralMulti/SearchSpace.lean#L216) | – | propext, Classical.choice, Quot.sound |
-| Sec. 2.4, default mode | [`AstralMulti.consistency_default`](../../AstralMulti/DefaultMode.lean#L341) | [`External.Mirarab2014.lemma1_rooted`](../../AstralMulti/External/Mirarab2014/Lemma1.lean#L31), [`External.Mirarab2014.ae_tendsto_freq`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L29), [`External.Mirarab2014.tendsto_measure_of_ae_eventually`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L37), [`External.Allman2011.rootedDist_extend`](../../AstralMulti/External/Allman2011/Extend.lean#L43), [`External.Allman2011.four_unrootedDist_of_mem`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L35), [`External.Allman2011.four_unrootedDist_of_ne`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L42), [`External.Allman2011.unrootedLength_pos`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L48), [`External.Allman2011.sum_displays_eq_restrict`](../../AstralMulti/External/Allman2011/Quartets.lean#L29) | propext, Classical.choice, Quot.sound |
+| Sec. 2.4, default mode | [`AstralMulti.consistency_default`](../../AstralMulti/DefaultMode.lean#L326) | [`External.Mirarab2014.lemma1_rooted`](../../AstralMulti/External/Mirarab2014/Lemma1.lean#L31), [`External.Mirarab2014.ae_tendsto_freq`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L29), [`External.Mirarab2014.tendsto_measure_of_ae_eventually`](../../AstralMulti/External/Mirarab2014/Consistency.lean#L37), [`External.Allman2011.rootedDist_extend`](../../AstralMulti/External/Allman2011/Extend.lean#L43), [`External.Allman2011.four_unrootedDist_of_mem`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L33), [`External.Allman2011.four_unrootedDist_of_ne`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L40), [`External.Allman2011.unrootedLength_pos`](../../AstralMulti/External/Allman2011/FourTaxa.lean#L46), [`External.Allman2011.sum_displays_eq_restrict`](../../AstralMulti/External/Allman2011/Quartets.lean#L27) | propext, Classical.choice, Quot.sound |
 | Sec. 2.5, terminal branches | [`AstralMulti.lift_singleton_mem_internalSides`](../../AstralMulti/BranchLength.lean#L145) | – | propext, Classical.choice, Quot.sound |
 | Sec. 2.5, quartets around | [`AstralMulti.card_aroundQuartets`](../../AstralMulti/BranchLength.lean#L156) | – | propext, Classical.choice, Quot.sound |
 | Sec. 2.5, around, path | [`AstralMulti.around_semiTerminal`](../../AstralMulti/BranchLength.lean#L170) | – | propext, Classical.choice, Quot.sound |
@@ -400,16 +400,16 @@ Generated from [`scripts/Audit.lean`](../../scripts/Audit.lean).
 | Sec. 2.5, average | [`AstralMulti.average_quadQuartets`](../../AstralMulti/BranchLength.lean#L503) | – | propext, Classical.choice, Quot.sound |
 | Sec. 2.5, ML length | [`AstralMulti.mlLength_eq`](../../AstralMulti/BranchLength.lean#L528) | [`External.SayyariMirarab2016.mlLength_spec`](../../AstralMulti/External/SayyariMirarab2016/BranchLength.lean#L73) | propext, Classical.choice, Quot.sound |
 | Sec. 2.5, ML length below 1/3 | [`AstralMulti.neg_log_lt_zero_of_lt`](../../AstralMulti/BranchLength.lean#L545) | – | propext, Classical.choice, Quot.sound |
-| Sec. 3.4, FN and NRF | [`AstralMulti.fnRate_eq_nrfDistance`](../../AstralMulti/Evaluation.lean#L90) | – | propext, Classical.choice, Quot.sound |
-| Sec. 3.4, semi-terminal | [`AstralMulti.semiTerminal_fn`](../../AstralMulti/Evaluation.lean#L121) | – | propext, Classical.choice, Quot.sound |
-| Sec. 3.4, semi-terminal, ASTRAL-multi | [`AstralMulti.semiTerminalSides_subset_of_isMultiOutput`](../../AstralMulti/Evaluation.lean#L232) | – | propext, Classical.choice, Quot.sound |
-| Sec. 3.4, internal sides | [`AstralMulti.internalSides_extend`](../../AstralMulti/Evaluation.lean#L142) | – | propext, Classical.choice, Quot.sound |
+| Sec. 3.4, FN and NRF | [`AstralMulti.fnRate_eq_nrfDistance`](../../AstralMulti/Evaluation.lean#L61) | – | propext, Classical.choice, Quot.sound |
+| Sec. 3.4, semi-terminal | [`AstralMulti.semiTerminal_fn`](../../AstralMulti/Evaluation.lean#L82) | – | propext, Classical.choice, Quot.sound |
+| Sec. 3.4, semi-terminal, ASTRAL-multi | [`AstralMulti.semiTerminalSides_subset_of_isMultiOutput`](../../AstralMulti/Evaluation.lean#L193) | – | propext, Classical.choice, Quot.sound |
+| Sec. 3.4, internal sides | [`AstralMulti.internalSides_extend`](../../AstralMulti/Evaluation.lean#L103) | – | propext, Classical.choice, Quot.sound |
 | Fig. 1, important | [`AstralMulti.Figure1.fig1_important`](../../AstralMulti/Figure1.lean#L50) | – | propext, Classical.choice, Quot.sound |
-| Fig. 1, trivial, resolved | [`AstralMulti.Figure1.fig1_trivial_resolved`](../../AstralMulti/Figure1.lean#L61) | – | propext, Classical.choice, Quot.sound |
-| Fig. 1, trivial, unresolved | [`AstralMulti.Figure1.fig1_trivial_unresolved`](../../AstralMulti/Figure1.lean#L79) | – | propext, Classical.choice, Quot.sound |
-| Fig. 1, unrooted panel | [`AstralMulti.Figure1.fig1_drawn_ne`](../../AstralMulti/Figure1.lean#L90) | – | propext, Classical.choice, Quot.sound |
-| Fig. 1, around, drawn | [`AstralMulti.Figure1.fig1_around_drawn`](../../AstralMulti/Figure1.lean#L97) | – | propext, Classical.choice, Quot.sound |
-| Fig. 1, around, rooted | [`AstralMulti.Figure1.fig1_around_rooted`](../../AstralMulti/Figure1.lean#L110) | – | propext, Classical.choice, Quot.sound |
+| Fig. 1, trivial, resolved | [`AstralMulti.Figure1.fig1_trivial_resolved`](../../AstralMulti/Figure1.lean#L55) | – | propext, Classical.choice, Quot.sound |
+| Fig. 1, trivial, unresolved | [`AstralMulti.Figure1.fig1_trivial_unresolved`](../../AstralMulti/Figure1.lean#L73) | – | propext, Classical.choice, Quot.sound |
+| Fig. 1, unrooted panel | [`AstralMulti.Figure1.fig1_drawn_ne`](../../AstralMulti/Figure1.lean#L84) | – | propext, Classical.choice, Quot.sound |
+| Fig. 1, around, drawn | [`AstralMulti.Figure1.fig1_around_drawn`](../../AstralMulti/Figure1.lean#L91) | – | propext, Classical.choice, Quot.sound |
+| Fig. 1, around, rooted | [`AstralMulti.Figure1.fig1_around_rooted`](../../AstralMulti/Figure1.lean#L104) | – | propext, Classical.choice, Quot.sound |
 
 Every proof uses the results that the paper's proof cites, except the differences recorded in
 [`route_differences.tsv`](route_differences.tsv), each with its reason (Section 7).
@@ -488,7 +488,7 @@ Rhodes 2011b and lean4-astral Mirarab et al. 2014, which this formalization requ
 
 ### Simpler arguments and stronger statements found along the way
 
-- The most probable topology ([`AstralMulti.displayCF_lt_of_important`](../../AstralMulti/Consistency.lean#L136)) does not need the quartet to be
+- The most probable topology ([`AstralMulti.displayCF_lt_of_important`](../../AstralMulti/Consistency.lean#L138)) does not need the quartet to be
   important nor the species tree to be binary: on any four individuals that the extended tree
   resolves, its quartet tree is the most probable, since the restricted extended tree has an internal
   edge of positive length. Positive pendant lengths make the trivial quartets of the form `a₁a₂|bc`
@@ -496,7 +496,7 @@ Rhodes 2011b and lean4-astral Mirarab et al. 2014, which this formalization requ
 - The cases of trivial quartets have one statement: an extended tree on four individuals of at most
   three species displays the quartet tree whose cherry is the set of individuals of one species, if
   there is one, whatever the species tree (a lemma of [`AstralMulti/QuartetScore.lean`](../../AstralMulti/QuartetScore.lean)); in particular
-  two individuals of each of two species are a case of [`AstralMulti.topologyOn_extend_of_three`](../../AstralMulti/QuartetScore.lean#L330).
+  two individuals of each of two species are a case of [`AstralMulti.topologyOn_extend_of_three`](../../AstralMulti/QuartetScore.lean#L325).
 
 ### Open directions
 
