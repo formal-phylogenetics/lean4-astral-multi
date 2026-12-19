@@ -25,8 +25,8 @@ to argue that ASTRAL is statistically consistent" (Theorem 2's argument).
 ## The proofs
 
 `lemma1_rooted` is [`Phylogenetics.IsHierarchy.card_filter_isAnchorOf`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/AstralDP.lean#L474) of lean4-phylogenetics, the rooted
-form of lean4-astral's [`Astral.lemma1`](https://github.com/formal-phylogenetics/lean4-astral/blob/679562c6e88b2831eb649d66f9e80d13d834a812/Astral/Approach/Tripartitions.lean#L168). The steps of Theorem 2 are the theorems
-[`Astral.ae_tendsto_freq`](https://github.com/formal-phylogenetics/lean4-astral/blob/679562c6e88b2831eb649d66f9e80d13d834a812/Astral/Approach/Theorem2.lean#L47) and [`Astral.tendsto_measure_of_ae_eventually`](https://github.com/formal-phylogenetics/lean4-astral/blob/679562c6e88b2831eb649d66f9e80d13d834a812/Astral/Approach/Theorem2.lean#L119) of lean4-astral. The other
+form of lean4-astral's [`Astral.lemma1`](https://github.com/formal-phylogenetics/lean4-astral/blob/12c264a12930243c7780894083317f297a0b315e/Astral/Approach/Tripartitions.lean#L168). The steps of Theorem 2 are the theorems
+[`Astral.ae_tendsto_freq`](https://github.com/formal-phylogenetics/lean4-astral/blob/12c264a12930243c7780894083317f297a0b315e/Astral/Approach/Theorem2.lean#L47) and [`Astral.tendsto_measure_of_ae_eventually`](https://github.com/formal-phylogenetics/lean4-astral/blob/12c264a12930243c7780894083317f297a0b315e/Astral/Approach/Theorem2.lean#L119) of lean4-astral. The other
 steps of that argument, the margins and the unique maximum, are made for the grouped weights of the
 quartet trees of individuals in [`AstralMulti/Consistency.lean`](../../Consistency.lean) (the margin argument of
-[`Astral.score_lt_of_margin`](https://github.com/formal-phylogenetics/lean4-astral/blob/679562c6e88b2831eb649d66f9e80d13d834a812/Astral/Approach/Theorem2.lean#L182) for arbitrary weights, there as a private lemma).
+[`Astral.score_lt_of_margin`](https://github.com/formal-phylogenetics/lean4-astral/blob/12c264a12930243c7780894083317f297a0b315e/Astral/Approach/Theorem2.lean#L182) for arbitrary weights, there as a private lemma).
